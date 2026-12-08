@@ -1,234 +1,44 @@
 [
-  {
-    "id": "jobs-great-work",
-    "text": "The only way to do great work is to love what you do.",
-    "author": "Steve Jobs",
-    "source": "Stanford commencement, 2005"
-  },
-  {
-    "id": "rams-less-but-better",
-    "text": "Less, but better.",
-    "author": "Dieter Rams",
-    "source": "Weniger, aber besser"
-  },
-  {
-    "id": "saint-exupery-take-away",
-    "text": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.",
-    "author": "Antoine de Saint-Exupéry",
-    "source": "Wind, Sand and Stars",
-    "em": "nothing left to take away"
-  },
-  {
-    "id": "marcus-the-way",
-    "text": "What stands in the way becomes the way.",
-    "author": "Marcus Aurelius",
-    "source": "Meditations"
-  },
-  {
-    "id": "kay-invent-future",
-    "text": "The best way to predict the future is to invent it.",
-    "author": "Alan Kay"
-  },
-  {
-    "id": "bass-thinking-visual",
-    "text": "Design is thinking made visual.",
-    "author": "Saul Bass"
-  },
-  {
-    "id": "gratitude-enough",
-    "text": "Gratitude, turns what we have into enough."
-  },
-  {
-    "id": "nietzsche-why",
-    "text": "He who has a why to live can bear almost any how.",
-    "author": "Friedrich Nietzsche",
-    "source": "Twilight of the Idols"
-  },
-  {
-    "id": "lupton-typography",
-    "text": "Typography is what language looks like.",
-    "author": "Ellen Lupton"
-  },
-  {
-    "id": "jobs-how-it-works",
-    "text": "Design is not just what it looks like and feels like. Design is how it works.",
-    "author": "Steve Jobs",
-    "source": "The New York Times Magazine, 2003"
-  },
-  {
-    "id": "camus-sisyphus",
-    "text": "One must imagine Sisyphus happy.",
-    "author": "Albert Camus",
-    "source": "The Myth of Sisyphus"
-  },
-  {
-    "id": "knuth-premature",
-    "text": "Premature optimization is the root of all evil.",
-    "author": "Donald Knuth",
-    "source": "Structured Programming with go to Statements, 1974"
-  },
-  {
-    "id": "gaiman-good-art",
-    "text": "Make good art.",
-    "author": "Neil Gaiman",
-    "source": "University of the Arts address, 2012"
-  },
-  {
-    "id": "wittgenstein-limits",
-    "text": "The limits of my language mean the limits of my world.",
-    "author": "Ludwig Wittgenstein",
-    "source": "Tractatus Logico-Philosophicus"
-  },
-  {
-    "id": "proverb-plant-tree",
-    "text": "The best time to plant a tree was twenty years ago. The second best time is now.",
-    "author": "Proverb",
-    "em": "The second best time is now."
-  },
-  {
-    "id": "karlton-two-hard",
-    "text": "There are only two hard things in Computer Science: cache invalidation and naming things.",
-    "author": "Phil Karlton",
-    "em": "naming things"
-  },
-  {
-    "id": "eames-details",
-    "text": "The details are not the details. They make the design.",
-    "author": "Charles Eames"
-  },
-  {
-    "id": "durant-habit",
-    "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
-    "author": "Will Durant",
-    "source": "The Story of Philosophy",
-    "em": "a habit"
-  },
-  {
-    "id": "proverb-fall-seven",
-    "text": "Fall seven times, stand up eight.",
-    "author": "Japanese proverb"
-  },
-  {
-    "id": "seneca-imagination",
-    "text": "We suffer more often in imagination than in reality.",
-    "author": "Seneca",
-    "source": "Letters to Lucilius"
-  },
-  {
-    "id": "beck-make-it-work",
-    "text": "Make it work, make it right, make it fast.",
-    "author": "Kent Beck"
-  },
-  {
-    "id": "oliver-wild-life",
-    "text": "Tell me, what is it you plan to do with your one wild and precious life?",
-    "author": "Mary Oliver",
-    "source": "The Summer Day",
-    "em": "wild and precious life"
-  },
-  {
-    "id": "tolkien-wander",
-    "text": "Not all those who wander are lost.",
-    "author": "J. R. R. Tolkien",
-    "source": "The Fellowship of the Ring"
-  },
-  {
-    "id": "dijkstra-simplicity",
-    "text": "Simplicity is prerequisite for reliability.",
-    "author": "Edsger W. Dijkstra"
-  },
-  {
-    "id": "rilke-no-feeling-final",
-    "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.",
-    "author": "Rainer Maria Rilke",
-    "source": "Book of Hours",
-    "em": "No feeling is final."
-  },
-  {
-    "id": "wilde-stars",
-    "text": "We are all in the gutter, but some of us are looking at the stars.",
-    "author": "Oscar Wilde",
-    "source": "Lady Windermere's Fan",
-    "em": "looking at the stars"
-  },
-  {
-    "id": "rams-as-little",
-    "text": "Good design is as little design as possible.",
-    "author": "Dieter Rams",
-    "source": "Ten principles for good design"
-  },
-  {
-    "id": "thoreau-simplify",
-    "text": "Simplify, simplify.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "id": "angelou-work",
-    "text": "Nothing will work unless you do.",
-    "author": "Maya Angelou"
-  },
-  {
-    "id": "abelson-sicp",
-    "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
-    "author": "Harold Abelson & Gerald Jay Sussman",
-    "source": "Structure and Interpretation of Computer Programs"
-  },
-  {
-    "id": "camus-invincible-summer",
-    "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.",
-    "author": "Albert Camus",
-    "source": "Return to Tipasa",
-    "em": "an invincible summer"
-  },
-  {
-    "id": "socrates-unexamined",
-    "text": "The unexamined life is not worth living.",
-    "author": "Socrates",
-    "source": "Plato, Apology"
-  },
-  {
-    "id": "franklin-well-done",
-    "text": "Well done is better than well said.",
-    "author": "Benjamin Franklin"
-  },
-  {
-    "id": "stay-hungry",
-    "text": "Stay hungry. Stay foolish.",
-    "author": "Steve Jobs",
-    "source": "Stanford commencement, 2005"
-  },
-  {
-    "id": "marcus-be-one",
-    "text": "Waste no more time arguing about what a good man should be. Be one.",
-    "author": "Marcus Aurelius",
-    "source": "Meditations"
-  },
-  {
-    "id": "arnold-style",
-    "text": "Have something to say, and say it as clearly as you can. That is the only secret of style.",
-    "author": "Matthew Arnold"
-  },
-  {
-    "id": "degas-make-see",
-    "text": "Art is not what you see, but what you make others see.",
-    "author": "Edgar Degas"
-  },
-  {
-    "id": "vonnegut-pretend",
-    "text": "We are what we pretend to be, so we must be careful about what we pretend to be.",
-    "author": "Kurt Vonnegut",
-    "source": "Mother Night"
-  },
-  {
-    "id": "laotzu-single-step",
-    "text": "A journey of a thousand miles begins with a single step.",
-    "author": "Lao Tzu",
-    "source": "Tao Te Ching"
-  },
-  {
-    "id": "dali-perfection",
-    "text": "Have no fear of perfection, you'll never reach it.",
-    "author": "Salvador Dalí"
-  }
+  { "id": "jobs-great-work", "text": "The only way to do great work is to love what you do.", "author": "Steve Jobs", "source": "Stanford commencement address", "sourceType": "speech", "year": 2005 },
+  { "id": "rams-less-but-better", "text": "Less, but better.", "author": "Dieter Rams", "source": "Weniger, aber besser", "sourceType": "book", "year": 1995 },
+  { "id": "saint-exupery-take-away", "text": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.", "author": "Antoine de Saint-Exupéry", "source": "Wind, Sand and Stars", "sourceType": "book", "year": 1939, "em": "nothing left to take away" },
+  { "id": "marcus-the-way", "text": "What stands in the way becomes the way.", "author": "Marcus Aurelius", "source": "Meditations", "sourceType": "book", "year": "c. 170 AD" },
+  { "id": "kay-invent-future", "text": "The best way to predict the future is to invent it.", "author": "Alan Kay" },
+  { "id": "bass-thinking-visual", "text": "Design is thinking made visual.", "author": "Saul Bass" },
+  { "id": "gratitude-enough", "text": "Gratitude, turns what we have into enough." },
+  { "id": "nietzsche-why", "text": "He who has a why to live can bear almost any how.", "author": "Friedrich Nietzsche", "source": "Twilight of the Idols", "sourceType": "book", "year": 1888 },
+  { "id": "lupton-typography", "text": "Typography is what language looks like.", "author": "Ellen Lupton" },
+  { "id": "jobs-how-it-works", "text": "Design is not just what it looks like and feels like. Design is how it works.", "author": "Steve Jobs", "source": "The New York Times Magazine", "sourceType": "article", "year": 2003 },
+  { "id": "camus-sisyphus", "text": "One must imagine Sisyphus happy.", "author": "Albert Camus", "source": "The Myth of Sisyphus", "sourceType": "book", "year": 1942 },
+  { "id": "knuth-premature", "text": "Premature optimization is the root of all evil.", "author": "Donald Knuth", "source": "Structured Programming with go to Statements", "sourceType": "paper", "year": 1974 },
+  { "id": "gaiman-good-art", "text": "Make good art.", "author": "Neil Gaiman", "source": "University of the Arts address", "sourceType": "speech", "year": 2012 },
+  { "id": "wittgenstein-limits", "text": "The limits of my language mean the limits of my world.", "author": "Ludwig Wittgenstein", "source": "Tractatus Logico-Philosophicus", "sourceType": "book", "year": 1921 },
+  { "id": "proverb-plant-tree", "text": "The best time to plant a tree was twenty years ago. The second best time is now.", "kind": "proverb", "em": "The second best time is now." },
+  { "id": "karlton-two-hard", "text": "There are only two hard things in Computer Science: cache invalidation and naming things.", "author": "Phil Karlton", "em": "naming things" },
+  { "id": "eames-details", "text": "The details are not the details. They make the design.", "author": "Charles Eames" },
+  { "id": "durant-habit", "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "author": "Will Durant", "source": "The Story of Philosophy", "sourceType": "book", "year": 1926, "em": "a habit" },
+  { "id": "proverb-fall-seven", "text": "Fall seven times, stand up eight.", "kind": "proverb", "origin": "Japanese" },
+  { "id": "proverb-nail", "text": "The nail that sticks out gets hammered down.", "kind": "proverb", "origin": "Japanese" },
+  { "id": "proverb-haraka", "text": "Hurry, hurry has no blessing.", "kind": "proverb", "origin": "Swahili" },
+  { "id": "seneca-imagination", "text": "We suffer more often in imagination than in reality.", "author": "Seneca", "source": "Letters to Lucilius", "sourceType": "letter", "year": "c. 65 AD" },
+  { "id": "beck-make-it-work", "text": "Make it work, make it right, make it fast.", "author": "Kent Beck" },
+  { "id": "oliver-wild-life", "text": "Tell me, what is it you plan to do with your one wild and precious life?", "author": "Mary Oliver", "source": "The Summer Day", "sourceType": "poem", "year": 1990, "em": "wild and precious life" },
+  { "id": "tolkien-wander", "text": "Not all those who wander are lost.", "author": "J. R. R. Tolkien", "source": "The Fellowship of the Ring", "sourceType": "book", "year": 1954 },
+  { "id": "dijkstra-simplicity", "text": "Simplicity is prerequisite for reliability.", "author": "Edsger W. Dijkstra" },
+  { "id": "rilke-no-feeling-final", "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.", "author": "Rainer Maria Rilke", "source": "Book of Hours", "sourceType": "poem", "year": 1905, "em": "No feeling is final." },
+  { "id": "wilde-stars", "text": "We are all in the gutter, but some of us are looking at the stars.", "author": "Oscar Wilde", "source": "Lady Windermere's Fan", "sourceType": "play", "year": 1892, "em": "looking at the stars" },
+  { "id": "rams-as-little", "text": "Good design is as little design as possible.", "author": "Dieter Rams", "source": "Ten principles for good design" },
+  { "id": "thoreau-simplify", "text": "Simplify, simplify.", "author": "Henry David Thoreau", "source": "Walden", "sourceType": "book", "year": 1854 },
+  { "id": "angelou-work", "text": "Nothing will work unless you do.", "author": "Maya Angelou" },
+  { "id": "abelson-sicp", "text": "Programs must be written for people to read, and only incidentally for machines to execute.", "author": "Harold Abelson & Gerald Jay Sussman", "source": "Structure and Interpretation of Computer Programs", "sourceType": "book", "year": 1985 },
+  { "id": "camus-invincible-summer", "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.", "author": "Albert Camus", "source": "Return to Tipasa", "sourceType": "essay", "year": 1952, "em": "an invincible summer" },
+  { "id": "socrates-unexamined", "text": "The unexamined life is not worth living.", "author": "Socrates", "source": "Plato, Apology", "sourceType": "book", "year": -399 },
+  { "id": "franklin-well-done", "text": "Well done is better than well said.", "author": "Benjamin Franklin" },
+  { "id": "stay-hungry", "text": "Stay hungry. Stay foolish.", "author": "Steve Jobs", "source": "Stanford commencement address", "sourceType": "speech", "year": 2005 },
+  { "id": "marcus-be-one", "text": "Waste no more time arguing about what a good man should be. Be one.", "author": "Marcus Aurelius", "source": "Meditations", "sourceType": "book", "year": "c. 170 AD" },
+  { "id": "arnold-style", "text": "Have something to say, and say it as clearly as you can. That is the only secret of style.", "author": "Matthew Arnold" },
+  { "id": "degas-make-see", "text": "Art is not what you see, but what you make others see.", "author": "Edgar Degas" },
+  { "id": "vonnegut-pretend", "text": "We are what we pretend to be, so we must be careful about what we pretend to be.", "author": "Kurt Vonnegut", "source": "Mother Night", "sourceType": "book", "year": 1961 },
+  { "id": "laotzu-single-step", "text": "A journey of a thousand miles begins with a single step.", "author": "Lao Tzu", "source": "Tao Te Ching", "sourceType": "book", "year": "c. 400 BC" },
+  { "id": "dali-perfection", "text": "Have no fear of perfection, you'll never reach it.", "author": "Salvador Dalí" }
 ]

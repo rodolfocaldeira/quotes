@@ -8,4 +8,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "quotes-love"
-database_id = "PASTE-ID-HERE"
+database_id = "f54e5992-b730-4272-8ab0-2f68ad5dfbb9"
+
+# Only the workers.dev URL is used; no per-version preview URLs.
+preview_urls = false

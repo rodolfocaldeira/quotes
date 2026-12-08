@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All the looks · Quotes</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --gap: 18px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 60px; background: #151515; color: #eee; font: 500 15px/1.4 "Inter Tight", system-ui, sans-serif; }
+  header { max-width: 1400px; margin: 0 auto 28px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline; justify-content: space-between; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
+  header p { margin: 0; color: #9a9a9a; max-width: 62ch; }
+  header a { color: #fff; }
+  .grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--gap); }
+  a.card { display: block; color: inherit; text-decoration: none; }
+  .thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px #2a2a2a; }
+  .thumb iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .card:hover .thumb, .card:focus-visible .thumb { box-shadow: 0 0 0 2px #fff; }
+  .card span { display: block; margin-top: 8px; font-size: 14px; color: #bbb; }
+  .card b { color: #fff; font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>All the looks</h1>
+  <p>Every poster design on one page, shown with the same quote. Click one to open it. Quotes get looks in a fixed shuffled order; pin one with <code>"theme": "id"</code> in quotes.json.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script src="js/themes.js"></script>
+<script>
+(function () {
+  var grid = document.getElementById('grid');
+  var q = new URLSearchParams(location.search).get('q') || 'rams-less-but-better';
+  var frames = [];
+  window.THEMES.forEach(function (t, i) {
+    var a = document.createElement('a');
+    a.className = 'card'; a.href = './?theme=' + encodeURIComponent(t.id) + '#' + q;
+    a.innerHTML = '<div class="thumb"><iframe loading="lazy" title="' + t.name + '" tabindex="-1" src="./?embed=1&theme=' + encodeURIComponent(t.id) + '&q=' + encodeURIComponent(q) + '"></iframe></div><span><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b>' + t.name + '</span>';
+    grid.appendChild(a);
+    frames.push(a.querySelector('.thumb'));
+  });
+  function scale() { frames.forEach(function (th) { var f = th.firstChild; f.style.transform = 'scale(' + (th.clientWidth / 1280) + ')'; }); }
+  addEventListener('resize', scale); scale();
+})();
+</script>
+</body>
+</html>

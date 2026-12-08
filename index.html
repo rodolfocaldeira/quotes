@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quotes by Rodolfo Caldeira</title>
+<meta name="description" content="Quotes collected over the years, each set as its own typographic poster. Use the arrow keys to browse and the heart to love one.">
+<meta name="theme-color" content="#1233f0">
+<meta property="og:title" content="Quotes by Rodolfo Caldeira">
+<meta property="og:description" content="Quotes collected over the years, each set as its own typographic poster.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rodolfocaldeira.com/quotes/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231233f0'/%3E%3Ctext x='32' y='51' font-family='Georgia,serif' font-size='56' font-weight='700' text-anchor='middle' fill='%23e8ff4a'%3E%E2%80%9C%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One request for every family the posters use. The browser only downloads the font files a poster actually draws. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Archivo:wght@400;700;800;900&family=Archivo+Black&family=Anton&family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@300;400;600;800&family=League+Spartan:wght@400;700;800&family=Kanit:ital,wght@1,400;1,800&family=Mr+Dafoe&family=Yellowtail&family=Sacramento&family=Quicksand:wght@300;500&family=Playfair+Display:ital,wght@0,700;1,500;1,700&family=Instrument+Serif:ital@0;1&family=DM+Serif+Display:ital@0;1&family=Abril+Fatface&family=JetBrains+Mono:wght@400;700&family=IBM+Plex+Mono:wght@500;700&family=Press+Start+2P&family=VT323&family=Syne:wght@600;800&family=Unbounded:wght@500;700&family=Space+Grotesk:wght@500;700&family=Tilt+Neon&family=Caveat:wght@600;700&family=Gochi+Hand&family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="stage" class="stage"></main>
+
+<p id="sr" class="sr" role="status" aria-live="polite"></p>
+
+<nav class="ui" id="ui" aria-label="Quote controls">
+  <button type="button" id="prev" aria-label="Previous quote" title="Previous (←)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+  </button>
+  <button type="button" id="love" class="love" aria-pressed="false" aria-label="Love this quote" title="Love (↑)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <span class="count" id="count"></span>
+  </button>
+  <button type="button" id="next" aria-label="Next quote" title="Next (→)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+  </button>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="pos" id="pos" aria-hidden="true"></span>
+  <button type="button" id="look" aria-label="Change the look of this quote" title="New look (↓)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c4 0 5 10 9 10H21M3 17h3.5c1.2 0 2.1-.7 2.9-1.8M21 7h-5.5c-1.2 0-2.1.7-2.9 1.8M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>
+  </button>
+  <button type="button" id="share" aria-label="Share this quote" title="Share (C)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></svg>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p class="noscript">This page needs JavaScript to show the quotes.</p></noscript>
+
+<!-- Soft cloud texture used by the sky posters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="cloudf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="5" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3.4 -1.45"/>
+    </filter>
+    <filter id="cloudf2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.011" numOctaves="4" seed="21"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.76  0 0 0 0 0.93  0 0 0 3.2 -1.35"/>
+    </filter>
+  </defs>
+</svg>
+
+<script src="config.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,44 +1,621 @@
 [
-  { "id": "jobs-great-work", "text": "The only way to do great work is to love what you do.", "author": "Steve Jobs", "source": "Stanford commencement address", "sourceType": "speech", "year": 2005 },
-  { "id": "rams-less-but-better", "text": "Less, but better.", "author": "Dieter Rams", "source": "Weniger, aber besser", "sourceType": "book", "year": 1995 },
-  { "id": "saint-exupery-take-away", "text": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.", "author": "Antoine de Saint-Exupéry", "source": "Wind, Sand and Stars", "sourceType": "book", "year": 1939, "em": "nothing left to take away" },
-  { "id": "marcus-the-way", "text": "What stands in the way becomes the way.", "author": "Marcus Aurelius", "source": "Meditations", "sourceType": "book", "year": "c. 170 AD" },
-  { "id": "kay-invent-future", "text": "The best way to predict the future is to invent it.", "author": "Alan Kay" },
-  { "id": "bass-thinking-visual", "text": "Design is thinking made visual.", "author": "Saul Bass" },
-  { "id": "gratitude-enough", "text": "Gratitude, turns what we have into enough." },
-  { "id": "nietzsche-why", "text": "He who has a why to live can bear almost any how.", "author": "Friedrich Nietzsche", "source": "Twilight of the Idols", "sourceType": "book", "year": 1888 },
-  { "id": "lupton-typography", "text": "Typography is what language looks like.", "author": "Ellen Lupton" },
-  { "id": "jobs-how-it-works", "text": "Design is not just what it looks like and feels like. Design is how it works.", "author": "Steve Jobs", "source": "The New York Times Magazine", "sourceType": "article", "year": 2003 },
-  { "id": "camus-sisyphus", "text": "One must imagine Sisyphus happy.", "author": "Albert Camus", "source": "The Myth of Sisyphus", "sourceType": "book", "year": 1942 },
-  { "id": "knuth-premature", "text": "Premature optimization is the root of all evil.", "author": "Donald Knuth", "source": "Structured Programming with go to Statements", "sourceType": "paper", "year": 1974 },
-  { "id": "gaiman-good-art", "text": "Make good art.", "author": "Neil Gaiman", "source": "University of the Arts address", "sourceType": "speech", "year": 2012 },
-  { "id": "wittgenstein-limits", "text": "The limits of my language mean the limits of my world.", "author": "Ludwig Wittgenstein", "source": "Tractatus Logico-Philosophicus", "sourceType": "book", "year": 1921 },
-  { "id": "proverb-plant-tree", "text": "The best time to plant a tree was twenty years ago. The second best time is now.", "kind": "proverb", "em": "The second best time is now." },
-  { "id": "karlton-two-hard", "text": "There are only two hard things in Computer Science: cache invalidation and naming things.", "author": "Phil Karlton", "em": "naming things" },
-  { "id": "eames-details", "text": "The details are not the details. They make the design.", "author": "Charles Eames" },
-  { "id": "durant-habit", "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "author": "Will Durant", "source": "The Story of Philosophy", "sourceType": "book", "year": 1926, "em": "a habit" },
-  { "id": "proverb-fall-seven", "text": "Fall seven times, stand up eight.", "kind": "proverb", "origin": "Japanese" },
-  { "id": "proverb-nail", "text": "The nail that sticks out gets hammered down.", "kind": "proverb", "origin": "Japanese" },
-  { "id": "proverb-haraka", "text": "Hurry, hurry has no blessing.", "kind": "proverb", "origin": "Swahili" },
-  { "id": "seneca-imagination", "text": "We suffer more often in imagination than in reality.", "author": "Seneca", "source": "Letters to Lucilius", "sourceType": "letter", "year": "c. 65 AD" },
-  { "id": "beck-make-it-work", "text": "Make it work, make it right, make it fast.", "author": "Kent Beck" },
-  { "id": "oliver-wild-life", "text": "Tell me, what is it you plan to do with your one wild and precious life?", "author": "Mary Oliver", "source": "The Summer Day", "sourceType": "poem", "year": 1990, "em": "wild and precious life" },
-  { "id": "tolkien-wander", "text": "Not all those who wander are lost.", "author": "J. R. R. Tolkien", "source": "The Fellowship of the Ring", "sourceType": "book", "year": 1954 },
-  { "id": "dijkstra-simplicity", "text": "Simplicity is prerequisite for reliability.", "author": "Edsger W. Dijkstra" },
-  { "id": "rilke-no-feeling-final", "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.", "author": "Rainer Maria Rilke", "source": "Book of Hours", "sourceType": "poem", "year": 1905, "em": "No feeling is final." },
-  { "id": "wilde-stars", "text": "We are all in the gutter, but some of us are looking at the stars.", "author": "Oscar Wilde", "source": "Lady Windermere's Fan", "sourceType": "play", "year": 1892, "em": "looking at the stars" },
-  { "id": "rams-as-little", "text": "Good design is as little design as possible.", "author": "Dieter Rams", "source": "Ten principles for good design" },
-  { "id": "thoreau-simplify", "text": "Simplify, simplify.", "author": "Henry David Thoreau", "source": "Walden", "sourceType": "book", "year": 1854 },
-  { "id": "angelou-work", "text": "Nothing will work unless you do.", "author": "Maya Angelou" },
-  { "id": "abelson-sicp", "text": "Programs must be written for people to read, and only incidentally for machines to execute.", "author": "Harold Abelson & Gerald Jay Sussman", "source": "Structure and Interpretation of Computer Programs", "sourceType": "book", "year": 1985 },
-  { "id": "camus-invincible-summer", "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.", "author": "Albert Camus", "source": "Return to Tipasa", "sourceType": "essay", "year": 1952, "em": "an invincible summer" },
-  { "id": "socrates-unexamined", "text": "The unexamined life is not worth living.", "author": "Socrates", "source": "Plato, Apology", "sourceType": "book", "year": -399 },
-  { "id": "franklin-well-done", "text": "Well done is better than well said.", "author": "Benjamin Franklin" },
-  { "id": "stay-hungry", "text": "Stay hungry. Stay foolish.", "author": "Steve Jobs", "source": "Stanford commencement address", "sourceType": "speech", "year": 2005 },
-  { "id": "marcus-be-one", "text": "Waste no more time arguing about what a good man should be. Be one.", "author": "Marcus Aurelius", "source": "Meditations", "sourceType": "book", "year": "c. 170 AD" },
-  { "id": "arnold-style", "text": "Have something to say, and say it as clearly as you can. That is the only secret of style.", "author": "Matthew Arnold" },
-  { "id": "degas-make-see", "text": "Art is not what you see, but what you make others see.", "author": "Edgar Degas" },
-  { "id": "vonnegut-pretend", "text": "We are what we pretend to be, so we must be careful about what we pretend to be.", "author": "Kurt Vonnegut", "source": "Mother Night", "sourceType": "book", "year": 1961 },
-  { "id": "laotzu-single-step", "text": "A journey of a thousand miles begins with a single step.", "author": "Lao Tzu", "source": "Tao Te Ching", "sourceType": "book", "year": "c. 400 BC" },
-  { "id": "dali-perfection", "text": "Have no fear of perfection, you'll never reach it.", "author": "Salvador Dalí" }
+  {
+    "id": "seneca-to-be-happy-you-need-to",
+    "text": "To be happy, you need to eliminate two things: the fear of a bad future and the memory of a bad past.",
+    "author": "Seneca"
+  },
+  {
+    "id": "seneca-people-suffer-more-in-imagination-than",
+    "text": "People suffer more in imagination than in reality.",
+    "author": "Seneca"
+  },
+  {
+    "id": "jerry-seinfeld-your-biggest-blessing-in-life-is",
+    "text": "Your biggest blessing in life, is finding the level of torture that you're comfortable with. That's marriage, kids, gym, not eating the foods you want.",
+    "author": "Jerry Seinfeld"
+  },
+  {
+    "id": "david-heinemeier-hansson-you-should-be-given-ade",
+    "text": "You should be given adequate time for considerate thought.",
+    "author": "David Heinemeier Hansson"
+  },
+  {
+    "id": "oprah-winfrey-be-thankful-for-what-you-have",
+    "text": "Be thankful for what you have; you'll end up having more. If you concentrate on what you don't have, you will never, ever have enough.",
+    "author": "Oprah Winfrey"
+  },
+  {
+    "id": "oprah-winfrey-the-more-you-praise-and-celebrate",
+    "text": "The more you praise and celebrate your life, the more there is in life to celebrate.",
+    "author": "Oprah Winfrey"
+  },
+  {
+    "id": "george-p-burnham-i-can-t-do-it-never-yet",
+    "text": "I can't do it never yet accomplished anything; 'I will try' has performed wonders.",
+    "author": "George P. Burnham"
+  },
+  {
+    "id": "tom-hanks-every-problem-has-a-solution",
+    "text": "Every problem has a solution.",
+    "author": "Tom Hanks",
+    "source": "Philadelphia",
+    "sourceType": "film",
+    "year": 1993
+  },
+  {
+    "id": "dr-chatterjee-life-happens-and-i-have-a",
+    "text": "Life happens... and I have a preference.",
+    "author": "Dr. Chatterjee"
+  },
+  {
+    "id": "dr-chatterjee-you-re-the-architect-of-your-life",
+    "text": "You're the architect of your life. You are the one who decides how everything makes you feel. You control your happiness.",
+    "author": "Dr. Chatterjee"
+  },
+  {
+    "id": "gary-neville-do-the-best-you-can-where",
+    "text": "Do the best you can, where you are with what you've got.",
+    "author": "Gary Neville"
+  },
+  {
+    "id": "society-grows-great-when-old-man",
+    "text": "Society grows great when old man plant trees, the shade of which they know they will never sit in.",
+    "kind": "proverb",
+    "origin": "Greek"
+  },
+  {
+    "id": "nadal-i-order-the-world-around-me",
+    "text": "I order the world around me, to provide me with the order I seek in my head.",
+    "author": "Nadal"
+  },
+  {
+    "id": "vivian-greene-life-isn-t-about-waiting-for-the",
+    "text": "Life isn't about waiting for the storm to pass, it's about learning to dance in the rain.",
+    "author": "Vivian Greene"
+  },
+  {
+    "id": "h-jackson-brown-jr-life-doesn-t-require-that-we-",
+    "text": "Life doesn't require that we be the best, only that we try our best.",
+    "author": "H. Jackson Brown Jr."
+  },
+  {
+    "id": "kim-kiyosaki-you-choose-the-life-you-live",
+    "text": "You choose the life you live. If you don't like it, it's on you to change it because no one else is going to do it for you.",
+    "author": "Kim Kiyosaki"
+  },
+  {
+    "id": "gail-sheehy-if-we-don-t-change-we-don-t",
+    "text": "If we don't change, we don't grow. If we don't grow, we aren't really living.",
+    "author": "Gail Sheehy"
+  },
+  {
+    "id": "buddha-be-where-you-are-otherwise-you",
+    "text": "Be where you are; otherwise you will miss your life.",
+    "author": "Buddha"
+  },
+  {
+    "id": "paulo-coelho-when-we-strive-to-become-better",
+    "text": "When we strive to become better than we are, everything around us becomes better too.",
+    "author": "Paulo Coelho"
+  },
+  {
+    "id": "omar-khayyam-be-happy-for-this-moment-this",
+    "text": "Be happy for this moment. This moment is your life.",
+    "author": "Omar Khayyam"
+  },
+  {
+    "id": "abraham-lincoln-the-best-way-to-predict-your",
+    "text": "The best way to predict your future is to create it.",
+    "author": "Abraham Lincoln"
+  },
+  {
+    "id": "j-k-rowling-it-is-our-choices-that-show",
+    "text": "It is our choices that show what we truly are, far more than our abilities.",
+    "author": "J. K. Rowling"
+  },
+  {
+    "id": "morris-west-if-you-spend-your-whole-life",
+    "text": "If you spend your whole life waiting for the storm, you'll never enjoy the sunshine.",
+    "author": "Morris West"
+  },
+  {
+    "id": "mahatma-gandhi-live-as-if-you-were-to",
+    "text": "Live as if you were to die tomorrow. Learn as if you were to live forever.",
+    "author": "Mahatma Gandhi"
+  },
+  {
+    "id": "grandma-moses-life-is-what-we-make-it",
+    "text": "Life is what we make it, always has been, always will be.",
+    "author": "Grandma Moses"
+  },
+  {
+    "id": "marilyn-monroe-keep-smiling-because-life-is-a",
+    "text": "Keep smiling, because life is a beautiful thing and there's so much to smile about.",
+    "author": "Marilyn Monroe"
+  },
+  {
+    "id": "charles-swindoll-life-is-ten-percent-what-happen",
+    "text": "Life is ten percent what happens to you and ninety percent how you respond to it.",
+    "author": "Charles Swindoll"
+  },
+  {
+    "id": "lao-tze-watch-your-thoughts-they-become-words",
+    "text": "Watch your thoughts; they become words. Watch your words; they become actions. Watch your actions; they become habits. Watch your habits; they become character. Watch your character; it becomes your destiny.",
+    "author": "Lao-Tze"
+  },
+  {
+    "id": "stephen-king-get-busy-living-or-get-busy",
+    "text": "Get busy living or get busy dying.",
+    "author": "Stephen King"
+  },
+  {
+    "id": "john-lennon-life-is-what-happens-when-you-re",
+    "text": "Life is what happens when you're busy making other plans.",
+    "author": "John Lennon"
+  },
+  {
+    "id": "jessie-potter-if-you-always-do-what-you-ve",
+    "text": "If You Always Do What You've Always Done, You Always Get What You've Always Gotten.",
+    "author": "Jessie Potter"
+  },
+  {
+    "id": "steve-coogan-everything-is-temporary",
+    "text": "Everything is temporary.",
+    "author": "Steve Coogan",
+    "source": "Ideal Home",
+    "sourceType": "film",
+    "year": 2018
+  },
+  {
+    "id": "usa-marines-improvise-adapt-and-overcome",
+    "text": "Improvise, adapt and overcome.",
+    "author": "USA Marines"
+  },
+  {
+    "id": "navy-seals-slow-is-steady-steady-is-smooth",
+    "text": "Slow is steady, steady is smooth, smooth is fast.",
+    "author": "Navy Seals"
+  },
+  {
+    "id": "parkinson-s-law-work-expands-to-whatever",
+    "text": "Parkinson's law, work expands to whatever time you give it."
+  },
+  {
+    "id": "francis-ngannou-i-m-not-frustrated-about-anythin",
+    "text": "I'm not frustrated about anything, I'm in peace with myself and my decisions.",
+    "author": "Francis Ngannou",
+    "source": "Interview about his UFC contract",
+    "sourceType": "interview"
+  },
+  {
+    "id": "it-s-another-thing-in-life-that",
+    "text": "It's another thing in life that you think that you can't do. Maybe you can, maybe you can't and that's irrelevant... what's relevant is that you dive in",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "joyful-energetic-body-loving-compassion-heart",
+    "text": "Joyful energetic body. Loving compassion heart. Reflective alert mind. Lightness of being.",
+    "kind": "mantra"
+  },
+  {
+    "id": "jobs-great-work",
+    "text": "The only way to do great work is to love what you do.",
+    "author": "Steve Jobs",
+    "source": "Stanford commencement address",
+    "sourceType": "speech",
+    "year": 2005,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "rams-less-but-better",
+    "text": "Less, but better.",
+    "author": "Dieter Rams",
+    "source": "Weniger, aber besser",
+    "sourceType": "book",
+    "year": 1995,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "saint-exupery-take-away",
+    "text": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.",
+    "author": "Antoine de Saint-Exupéry",
+    "source": "Wind, Sand and Stars",
+    "sourceType": "book",
+    "year": 1939,
+    "em": "nothing left to take away",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "marcus-the-way",
+    "text": "What stands in the way becomes the way.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations",
+    "sourceType": "book",
+    "year": "c. 170 AD",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "kay-invent-future",
+    "text": "The best way to predict the future is to invent it.",
+    "author": "Alan Kay",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "bass-thinking-visual",
+    "text": "Design is thinking made visual.",
+    "author": "Saul Bass",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "gratitude-enough",
+    "text": "Gratitude, turns what we have into enough.",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "nietzsche-why",
+    "text": "He who has a why to live can bear almost any how.",
+    "author": "Friedrich Nietzsche",
+    "source": "Twilight of the Idols",
+    "sourceType": "book",
+    "year": 1888,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "lupton-typography",
+    "text": "Typography is what language looks like.",
+    "author": "Ellen Lupton",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "jobs-how-it-works",
+    "text": "Design is not just what it looks like and feels like. Design is how it works.",
+    "author": "Steve Jobs",
+    "source": "The New York Times Magazine",
+    "sourceType": "article",
+    "year": 2003,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "camus-sisyphus",
+    "text": "One must imagine Sisyphus happy.",
+    "author": "Albert Camus",
+    "source": "The Myth of Sisyphus",
+    "sourceType": "book",
+    "year": 1942,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "knuth-premature",
+    "text": "Premature optimization is the root of all evil.",
+    "author": "Donald Knuth",
+    "source": "Structured Programming with go to Statements",
+    "sourceType": "paper",
+    "year": 1974,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "gaiman-good-art",
+    "text": "Make good art.",
+    "author": "Neil Gaiman",
+    "source": "University of the Arts address",
+    "sourceType": "speech",
+    "year": 2012,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "wittgenstein-limits",
+    "text": "The limits of my language mean the limits of my world.",
+    "author": "Ludwig Wittgenstein",
+    "source": "Tractatus Logico-Philosophicus",
+    "sourceType": "book",
+    "year": 1921,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "proverb-plant-tree",
+    "text": "The best time to plant a tree was twenty years ago. The second best time is now.",
+    "kind": "proverb",
+    "em": "The second best time is now.",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "karlton-two-hard",
+    "text": "There are only two hard things in Computer Science: cache invalidation and naming things.",
+    "author": "Phil Karlton",
+    "em": "naming things",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "eames-details",
+    "text": "The details are not the details. They make the design.",
+    "author": "Charles Eames",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "durant-habit",
+    "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+    "author": "Will Durant",
+    "source": "The Story of Philosophy",
+    "sourceType": "book",
+    "year": 1926,
+    "em": "a habit",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "proverb-fall-seven",
+    "text": "Fall seven times, stand up eight.",
+    "kind": "proverb",
+    "origin": "Japanese",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "proverb-nail",
+    "text": "The nail that sticks out gets hammered down.",
+    "kind": "proverb",
+    "origin": "Japanese",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "proverb-haraka",
+    "text": "Hurry, hurry has no blessing.",
+    "kind": "proverb",
+    "origin": "Swahili",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "seneca-imagination",
+    "text": "We suffer more often in imagination than in reality.",
+    "author": "Seneca",
+    "source": "Letters to Lucilius",
+    "sourceType": "letter",
+    "year": "c. 65 AD",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "beck-make-it-work",
+    "text": "Make it work, make it right, make it fast.",
+    "author": "Kent Beck",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "oliver-wild-life",
+    "text": "Tell me, what is it you plan to do with your one wild and precious life?",
+    "author": "Mary Oliver",
+    "source": "The Summer Day",
+    "sourceType": "poem",
+    "year": 1990,
+    "em": "wild and precious life",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "tolkien-wander",
+    "text": "Not all those who wander are lost.",
+    "author": "J. R. R. Tolkien",
+    "source": "The Fellowship of the Ring",
+    "sourceType": "book",
+    "year": 1954,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "dijkstra-simplicity",
+    "text": "Simplicity is prerequisite for reliability.",
+    "author": "Edsger W. Dijkstra",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "rilke-no-feeling-final",
+    "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.",
+    "author": "Rainer Maria Rilke",
+    "source": "Book of Hours",
+    "sourceType": "poem",
+    "year": 1905,
+    "em": "No feeling is final.",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "wilde-stars",
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde",
+    "source": "Lady Windermere's Fan",
+    "sourceType": "play",
+    "year": 1892,
+    "em": "looking at the stars",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "rams-as-little",
+    "text": "Good design is as little design as possible.",
+    "author": "Dieter Rams",
+    "source": "Ten principles for good design",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "thoreau-simplify",
+    "text": "Simplify, simplify.",
+    "author": "Henry David Thoreau",
+    "source": "Walden",
+    "sourceType": "book",
+    "year": 1854,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "angelou-work",
+    "text": "Nothing will work unless you do.",
+    "author": "Maya Angelou",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "abelson-sicp",
+    "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
+    "author": "Harold Abelson & Gerald Jay Sussman",
+    "source": "Structure and Interpretation of Computer Programs",
+    "sourceType": "book",
+    "year": 1985,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "camus-invincible-summer",
+    "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.",
+    "author": "Albert Camus",
+    "source": "Return to Tipasa",
+    "sourceType": "essay",
+    "year": 1952,
+    "em": "an invincible summer",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "socrates-unexamined",
+    "text": "The unexamined life is not worth living.",
+    "author": "Socrates",
+    "source": "Plato, Apology",
+    "sourceType": "book",
+    "year": -399,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "franklin-well-done",
+    "text": "Well done is better than well said.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "stay-hungry",
+    "text": "Stay hungry. Stay foolish.",
+    "author": "Steve Jobs",
+    "source": "Stanford commencement address",
+    "sourceType": "speech",
+    "year": 2005,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "marcus-be-one",
+    "text": "Waste no more time arguing about what a good man should be. Be one.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations",
+    "sourceType": "book",
+    "year": "c. 170 AD",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "arnold-style",
+    "text": "Have something to say, and say it as clearly as you can. That is the only secret of style.",
+    "author": "Matthew Arnold",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "degas-make-see",
+    "text": "Art is not what you see, but what you make others see.",
+    "author": "Edgar Degas",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "vonnegut-pretend",
+    "text": "We are what we pretend to be, so we must be careful about what we pretend to be.",
+    "author": "Kurt Vonnegut",
+    "source": "Mother Night",
+    "sourceType": "book",
+    "year": 1961,
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "laotzu-single-step",
+    "text": "A journey of a thousand miles begins with a single step.",
+    "author": "Lao Tzu",
+    "source": "Tao Te Ching",
+    "sourceType": "book",
+    "year": "c. 400 BC",
+    "tags": [
+      "to-review"
+    ]
+  },
+  {
+    "id": "dali-perfection",
+    "text": "Have no fear of perfection, you'll never reach it.",
+    "author": "Salvador Dalí",
+    "tags": [
+      "to-review"
+    ]
+  }
 ]

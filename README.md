@@ -43,6 +43,7 @@ Everything comes from [`quotes.json`](quotes.json), a list of objects (the ones 
 | `year`       | `1974`, `-399` for 399 BC, or text such as `"c. 170 AD"` or `"c. 400 BC"`. Drives the timeline |
 | `id`         | permanent name, used in the link and for the love count (see below) |
 | `em`         | the words to highlight (an exact phrase from `text`). Without it each look picks its own |
+| `tags`       | free labels, e.g. `["to-review"]`. The first tag (other than `to-review`) is shown in the header of the purpose looks when a quote has no year. Find reviewable quotes with `grep -c to-review quotes.json` |
 | `theme`      | pin one look by id (`purpose-ink`) or number, instead of the automatic one |
 
 Every field except `text` is optional, and each look drops whatever is missing without leaving a gap. A plain string also works: `"Less, but better."`.

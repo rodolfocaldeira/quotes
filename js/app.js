@@ -188,7 +188,7 @@
         ptr++;
         if (!th.maxWords || words <= th.maxWords) return th;
       }
-      return list[0];
+      return list.reduce(function (a, b) { return (b.maxWords || 1e9) > (a.maxWords || 1e9) ? b : a; }, list[0]);
     });
   }
   function pickTheme(key) {
@@ -314,7 +314,7 @@
       var head = el('header', 'head');
       head.appendChild(cite.title ? srcEl(cite) : el('span', null, cite.kindLabel));
       head.appendChild(el('i'));
-      head.appendChild(el('span', null, cite.yearText || (q.tags && q.tags[0]) || 'Collection'));
+      head.appendChild(el('span', null, cite.yearText || (q.tags || []).filter(function (t) { return t !== 'to-review'; })[0] || 'Collection'));
       head.appendChild(el('i'));
       head.appendChild(el('span', null, c.n + ' / ' + c.total));
       var badge = el('span', 'badge'); badge.innerHTML = asterisk();

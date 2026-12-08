@@ -32,7 +32,7 @@
     swiss:     { fw: 800, ls: '-0.065em', lh: 0.84, em: 'none', bleed: 0.3, max: 0.62, maxWords: 14, deco: [] },
     highlight: { fw: 800, ls: '-0.05em',  lh: 0.92, em: 'tail', max: 0.5, maxWords: 18, deco: [] },
     cursor:    { fw: 700, ls: '-0.045em', lh: 0.9,  em: 'none', max: 0.5, maxWords: 22, deco: ['dots', 'cursor'], rpad: 'clamp(0px, 24vmin, 320px)' },
-    ghost:     { fw: 800, ls: '-0.05em',  lh: 0.9,  em: 'half', max: 0.5, maxWords: 24, deco: ['grid'] },
+    ghost:     { fw: 800, ls: '-0.05em',  lh: 0.9,  em: 'half', max: 0.5, maxWords: 40, deco: ['grid'] },
   };
 
   var T = [];

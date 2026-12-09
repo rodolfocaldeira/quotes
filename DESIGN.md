@@ -41,7 +41,7 @@ Quote sizes step by length (`xl` up to 55 characters, then `lg`, `md`, `sm`), ea
 
 ## Layout
 
-A fixed left rail (menu as a tree, `├─ 01 Today`) and a main area. The name sits top right in two lines, `Quotes` over `Rodolfo C.`. A small cluster sits bottom right, at 70% opacity until hovered: three glow dots, three background words (drift, rain, stars) and the sound line with soundtrack arrows that appear while it plays. Under about 1180 px the cluster moves to the bottom of the rail, and on a phone it sits centred under the controls, which rise to make room. The visitor's choices are saved in the browser. On a phone the rail becomes a top bar. Under about 1180 px the "why" screen stacks in one column.
+A fixed left rail (menu as a tree, `├─ 01 Today`) and a main area. The name sits at the top of the rail in two lines, `Quotes` over `Rodolfo C.` (just `Quotes` on a phone). A small cluster sits bottom right, at 70% opacity until hovered: three glow dots, three background words (drift, rain, stars) and the sound line with soundtrack arrows that appear while it plays. Under about 1180 px the cluster moves to the bottom of the rail, and on a phone it sits centred under the controls, which rise to make room. The visitor's choices are saved in the browser. On a phone the rail becomes a top bar. Under about 1180 px the "why" screen stacks in one column.
 
 The menu letters scramble through glyphs and settle left to right on hover and focus. That, and the quote's words resolving, are the only entrance animations; reduced-motion users get plain cuts and a still field.
 

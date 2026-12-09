@@ -4,54 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quotes by Rodolfo Caldeira</title>
-<meta name="description" content="Quotes collected over the years, each set as its own typographic poster. Use the arrow keys to browse and the heart to love one.">
-<meta name="theme-color" content="#1233f0">
+<meta name="description" content="Quotes collected over the years: where each one comes from, and why it mattered. A quiet place to start the day.">
+<meta name="theme-color" content="#04060a">
 <meta property="og:title" content="Quotes by Rodolfo Caldeira">
-<meta property="og:description" content="Quotes collected over the years, each set as its own typographic poster.">
+<meta property="og:description" content="Quotes collected over the years: where each one comes from, and why it mattered.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rodolfocaldeira.com/quotes/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231233f0'/%3E%3Ctext x='32' y='54' font-family='Arial,sans-serif' font-size='64' font-weight='800' text-anchor='middle' fill='%23e8ff4a'%3E%E2%80%9C%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304060a'/%3E%3Ctext x='32' y='54' font-family='Georgia,serif' font-size='64' text-anchor='middle' fill='%237ee8fa'%3E%E2%80%9C%3C/text%3E%3C/svg%3E">
 
-<link rel="preload" href="fonts/inter-tight-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-normal-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-screen="today">
 
-<main id="stage" class="stage"></main>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="haze" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
 
+<aside class="rail">
+  <div class="brand">Quotes<small>R. Caldeira</small></div>
+  <nav class="tree" aria-label="Sections">
+    <button type="button" class="nav" data-go="today" aria-current="true"><i aria-hidden="true">├─</i><b aria-hidden="true">01</b><span data-t="Today">Today</span></button>
+    <button type="button" class="nav" data-go="why" hidden><i aria-hidden="true">├─</i><b aria-hidden="true">02</b><span data-t="Why I kept it">Why I kept it</span></button>
+    <button type="button" class="nav" data-go="atlas"><i aria-hidden="true">└─</i><b aria-hidden="true">03</b><span data-t="Atlas">Atlas</span></button>
+  </nav>
+  <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="sl" id="soundLabel">Sound off</span>
+    <small>Slow generative drone. Off until you ask.</small>
+  </button>
+</aside>
+
+<main class="main">
+  <section class="screen s-today" aria-label="Today">
+    <div class="meta"><span>No. <b id="no">001</b> / <span id="total">001</span></span><span id="date"></span></div>
+    <div class="qwrap">
+      <p class="kicker" id="kicker">For the day ahead</p>
+      <blockquote class="q" id="q" data-size="xl"></blockquote>
+      <p class="by" id="by"></p>
+      <p class="src" id="src"></p>
+      <div class="origin" id="origin" role="img" aria-label=""></div>
+    </div>
+  </section>
+
+  <section class="screen s-why" aria-label="Why I kept it">
+    <div class="meta"><span>No. <b id="no2">001</b> / <span id="total2">001</span></span><span id="demoTag"></span><span>Why I kept it</span></div>
+    <div class="wcol" id="wleft"></div>
+    <div class="wcol" id="wright"></div>
+  </section>
+
+  <section class="screen s-atlas" aria-label="Atlas">
+    <div class="meta"><span>Atlas</span><span id="acount"></span></div>
+    <h2 id="aTitle">Where they come from.</h2>
+    <p class="sub" id="aSub"></p>
+    <div class="ahost" id="ahost"></div>
+    <ul class="alist" id="alist"></ul>
+    <div class="apanel" id="apanel">
+      <div><p class="t" id="apT"></p><p class="m" id="apM"></p></div>
+      <button type="button" class="go" id="apGo">Open <span aria-hidden="true">↵</span></button>
+    </div>
+  </section>
+
+  <button type="button" class="cta" id="cta" aria-label="Why I kept it" hidden><span id="ctaT">Why I kept it</span><span class="arr" aria-hidden="true">↓</span></button>
+
+  <div class="bar" id="bar">
+    <div class="ctl">
+      <button type="button" class="cbtn" id="prev" aria-label="Previous quote" title="Previous (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="cbtn heart" id="love" aria-pressed="false" aria-label="Love this quote" title="Love (L)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>
+        <span id="count"></span>
+      </button>
+      <button type="button" class="cbtn" id="next" aria-label="Next quote" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> browse <kbd>L</kbd> love</div>
+  </div>
+</main>
+
+<div class="scan" aria-hidden="true"></div>
 <p id="sr" class="sr" role="status" aria-live="polite"></p>
-
-<nav class="ui" id="ui" aria-label="Quote controls">
-  <button type="button" id="prev" aria-label="Previous quote" title="Previous (←)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
-  </button>
-  <button type="button" id="love" class="love" aria-pressed="false" aria-label="Love this quote" title="Love (↑)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <span class="count" id="count"></span>
-  </button>
-  <button type="button" id="next" aria-label="Next quote" title="Next (→)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-  </button>
-  <span class="sep" aria-hidden="true"></span>
-  <span class="pos" id="pos" aria-hidden="true"></span>
-  <button type="button" id="look" aria-label="Change the look of this quote" title="New look (↓)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c4 0 5 10 9 10H21M3 17h3.5c1.2 0 2.1-.7 2.9-1.8M21 7h-5.5c-1.2 0-2.1.7-2.9 1.8M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>
-  </button>
-  <button type="button" id="tone" data-tone="all" aria-label="Looks: all looks. Change" title="Dark or light looks (D)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="t-full" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path class="t-half" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
-  </button>
-  <button type="button" id="share" aria-label="Share this quote" title="Share (C)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></svg>
-  </button>
-</nav>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <noscript><p class="noscript">This page needs JavaScript to show the quotes.</p></noscript>
 
 <script src="config.js"></script>
-<script src="js/themes.js"></script>
+<script src="js/field.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

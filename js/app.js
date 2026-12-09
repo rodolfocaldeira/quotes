@@ -2,31 +2,24 @@
   'use strict';
 
   var CFG = window.QUOTES_CONFIG || {};
-  var THEMES = window.THEMES || [];
   var API = (CFG.loveApi || '').replace(/\/+$/, '');
   var params = new URLSearchParams(location.search);
-  var EMBED = params.has('embed');
-  var FORCE_THEME = params.get('theme');
-  var root = document.documentElement;
-  if (EMBED) root.classList.add('embed');
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PHONE = window.matchMedia('(max-width: 760px)');
+  var NOW = new Date().getFullYear();
+  var GLOWS = { ice: '126,232,250', amber: '255,179,92', rose: '255,122,168' };
+  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var GLYPHS = '▒░▓01+/\\|*#<>=_-:.';
 
   var $ = function (s) { return document.querySelector(s); };
-  var stage = $('#stage');
-  var els = { ui: $('#ui'), love: $('#love'), count: $('#count'), pos: $('#pos'), tone: $('#tone'), toast: $('#toast'), sr: $('#sr') };
-  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var body = document.body;
 
-  var quotes = [];
-  var looks = [];          // look per quote (index-aligned)
-  var range = null;        // { min, max } of the dated quotes, for the timeline
-  var cur = -1;
-  var curEl = null;
-  var navToken = 0;
-  var counts = {};
+  var quotes = [], chapters = [], demo = null;
+  var cur = -1, hot = 0, screen = 'today', daily = 0;
+  var counts = {}, navToken = 0, minYear = -500;
   var loved = new Set(readJSON('quotes:loved', []));
-  var TONES = ['all', 'dark', 'light'];
-  var TONE_TEXT = { all: 'All looks', dark: 'Dark looks only', light: 'Light looks only' };
-  var tone = readJSON('quotes:tone', 'all');
-  if (TONES.indexOf(tone) < 0) tone = 'all';
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -34,29 +27,30 @@
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
   function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* private mode */ } }
-
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function norm(w) { return w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
-  function slug(s) {
-    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
-  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function slug(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48); }
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function pad3(n) { return String(n).padStart(3, '0'); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function compact(n) { return n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n); }
 
-  // Small seeded generator so a given set of quotes always gets the same looks.
-  function mulberry(seed) {
-    return function () {
-      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  // Letters of a label cycle through glyphs and settle left to right.
+  function scramble(el, final, dur) {
+    dur = dur || 520;
+    if (REDUCED) { el.textContent = final; return; }
+    cancelAnimationFrame(el._r);
+    var n = final.length, t0 = performance.now();
+    function step(now) {
+      var p = now - t0, o = '';
+      for (var k = 0; k < n; k++) {
+        var c = final[k];
+        if (c === ' ') { o += ' '; continue; }
+        o += p >= 120 + k * (dur / n) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      el.textContent = o;
+      if (p < 120 + dur + 40) el._r = requestAnimationFrame(step); else el.textContent = final;
+    }
+    el._r = requestAnimationFrame(step);
   }
 
   /* ------------------------------------------------------------------ attribution
@@ -66,9 +60,8 @@
        kind        "proverb" (or lyric, saying...): shown as a tag, or as the name when there is no author
        source      title of the book, speech, poem... (string, or { title, type, year })
        sourceType  book | speech | poem | essay | article | paper | letter | play | film | song | interview...
-       year        2005, -399 (BC), or text like "c. 170 AD"                                             */
-
-  var ITALIC = { book: 1, film: 1, play: 1, album: 1, journal: 1, magazine: 1 };
+       year        2005, -399 (BC), or text like "c. 170 AD"
+       place       where it was said or written ("Rome")                                                  */
 
   function parseYear(y) {
     if (y == null || y === '') return null;
@@ -84,7 +77,6 @@
     if (typeof y === 'string') return y;
     return y < 0 ? (-y) + ' BC' : y < 1000 ? y + ' AD' : String(y);
   }
-
   function makeCite(q) {
     var kind = String(q.kind || '').trim().toLowerCase();
     if (kind === 'quote') kind = '';
@@ -94,54 +86,57 @@
     var name = q.author || '';
     if (!name && q.origin) name = q.origin + ' ' + (kind || 'proverb');
     else if (!name && kind) name = cap(kind);
-    var tag = q.author && kind ? cap(kind) : '';
     return {
-      name: name, tag: tag, kindLabel: cap(kind) || 'Quote',
-      title: src.title ? String(src.title) : '', type: type, typeLabel: cap(type), italic: !!ITALIC[type],
-      yearNum: parseYear(yearRaw), yearText: yearLabel(yearRaw),
+      name: name, tag: q.author && kind ? cap(kind) : '',
+      title: src.title ? String(src.title) : '', typeLabel: cap(type),
+      yearNum: parseYear(yearRaw), yearText: yearLabel(yearRaw), place: q.place ? String(q.place) : '',
     };
   }
-
-  function srcEl(c) {
-    var s = el('span', 'src' + (c.italic ? ' it' : ''));
-    if (c.typeLabel) s.appendChild(el('span', 'stype', c.typeLabel));
-    s.appendChild(el('cite', null, c.title));
-    return s;
+  function srcHTML(c) {
+    var bits = '';
+    if (c.title) bits += (c.typeLabel ? '<span class="stype">' + esc(c.typeLabel) + '</span>' : '') + '<cite>' + esc(c.title) + '</cite>';
+    if (c.yearText) bits += (c.title ? ' · ' : '') + esc(c.yearText);
+    return bits;
   }
 
-  /* ------------------------------------------------------------------ timeline
-     A rule from the oldest to the newest dated quote. The scale is logarithmic in
-     "years before the newest", so antiquity and the last century both stay readable. */
+  /* ------------------------------------------------------------------ "why I kept it" */
 
-  var TICKS = [-500, 0, 1000, 1800, 1900, 2000];
-
-  function timePos(y) { return 1 - Math.log1p(range.max - y) / Math.log1p(range.max - range.min); }
-
-  function timeline(q, opts) {
-    var y = q.cite.yearNum;
-    if (!range || y == null) return null;
-    var p = Math.max(0, Math.min(1, timePos(y)));
-    var t = el('div', 'tl');
-    t.setAttribute('role', 'img');
-    t.setAttribute('aria-label', 'Timeline: ' + (q.cite.yearText || yearLabel(y)) + ', between ' + yearLabel(range.min) + ' and ' + yearLabel(range.max));
-    var track = el('div', 'tl-track');
-    track.appendChild(el('i', 'tl-rule'));
-    TICKS.forEach(function (ty) {
-      if (ty <= range.min || ty >= range.max) return;
-      var k = el('i', 'tl-tick'); k.style.left = (timePos(ty) * 100).toFixed(2) + '%'; track.appendChild(k);
-    });
-    var dot = el('i', 'tl-dot'); dot.style.left = (p * 100).toFixed(2) + '%'; track.appendChild(dot);
-    var lab = el('span', 'tl-y' + (p < 0.14 ? ' l' : p > 0.86 ? ' r' : ''), q.cite.yearText || yearLabel(y));
-    lab.style.left = (p * 100).toFixed(2) + '%';
-    track.appendChild(lab);
-    t.appendChild(track);
-    if (!opts || !opts.noEnds) {
-      var ends = el('div', 'tl-ends');
-      ends.appendChild(el('span', null, yearLabel(range.min)));
-      ends.appendChild(el('span', null, yearLabel(range.max)));
-      t.appendChild(ends);
-    }
-    return t;
+  function parseKept(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return { y: v, m: null, k: v + 0.5 };
+    var m = String(v).match(/^(\d{4})(?:-(\d{1,2}))?/);
+    if (!m) return null;
+    var y = +m[1], mo = m[2] ? +m[2] : null;
+    return { y: y, m: mo, k: mo ? y + (mo - 1) / 12 + 0.04 : y + 0.5 };
+  }
+  function parseWhy(w) {
+    if (!w || typeof w !== 'object') return null;
+    var story = String(w.story || '').trim();
+    var changed = (w.changed || []).map(String).filter(Boolean);
+    var ask = String(w.ask || '').trim();
+    if (!story && !changed.length && !ask) return null;
+    return { kept: parseKept(w.kept), chapter: w.chapter ? String(w.chapter) : '', tags: (w.tags || []).map(String), story: story, changed: changed, ask: ask };
+  }
+  function normChapters(list) {
+    var out = (list || []).filter(function (c) { return c && c.from != null && !isNaN(+c.from); }).map(function (c) {
+      return { name: String(c.name || ''), id: c.id ? String(c.id) : slug(String(c.name || '')), from: +c.from, to: c.to != null ? +c.to : null };
+    }).sort(function (a, b) { return a.from - b.from; });
+    out.forEach(function (c, i) { if (c.to == null) c.to = out[i + 1] ? out[i + 1].from : NOW + 1; c.n = pad2(i + 1); });
+    return out;
+  }
+  function chapterOf(why) {
+    if (!why || !chapters.length) return -1;
+    if (why.chapter) for (var i = 0; i < chapters.length; i++) if (chapters[i].id === why.chapter || chapters[i].name === why.chapter) return i;
+    if (why.kept) for (var j = 0; j < chapters.length; j++) if (why.kept.k >= chapters[j].from && why.kept.k < chapters[j].to) return j;
+    return -1;
+  }
+  function keptText(k) { return k ? (k.m ? MO[k.m - 1] + ' ' : '') + k.y : ''; }
+  // The span of years the "my life" lane covers: the chapters, or just the dates that were kept.
+  function lifeRange() {
+    if (chapters.length) return { a: chapters[0].from, b: chapters[chapters.length - 1].to };
+    var ks = quotes.filter(function (q) { return q.why && q.why.kept; }).map(function (q) { return q.why.kept.k; });
+    if (!ks.length) return null;
+    return { a: Math.floor(Math.min.apply(null, ks)) - 1, b: Math.ceil(Math.max.apply(null, ks)) + 1 };
   }
 
   /* ------------------------------------------------------------------ data */
@@ -154,391 +149,302 @@
       var id = q.id ? String(q.id) : slug((q.author ? q.author + ' ' : '') + text.split(/\s+/).slice(0, 6).join(' ')) || String(i + 1);
       if (seen[id]) id = id + '-' + (i + 1);
       seen[id] = true;
-      var n = { id: id, text: text, author: q.author || '', source: q.source, em: q.em || '', theme: q.theme || '', tags: q.tags || [],
-        origin: q.origin, kind: q.kind, sourceType: q.sourceType, year: q.year };
+      var why = q.why;
+      if (demo && demo.why && demo.why[id]) why = demo.why[id];
+      var n = { id: id, text: text, author: q.author || '', source: q.source, origin: q.origin, kind: q.kind, sourceType: q.sourceType, year: q.year, place: q.place, tags: (q.tags || []).map(String), why: parseWhy(why) };
       n.cite = makeCite(n);
       return n;
     }).filter(function (q) { return q.text; });
-
-    var years = out.map(function (q) { return q.cite.yearNum; }).filter(function (y) { return y != null; });
-    var min = Math.min.apply(null, years), max = Math.max.apply(null, years);
-    range = years.length >= 2 && min !== max ? { min: min, max: max } : null;
+    var ys = out.map(function (q) { return q.cite.yearNum; }).filter(function (y) { return y != null; });
+    minYear = Math.min.apply(null, ys.concat([-500]));
     return out;
   }
 
-  function pool() {
-    var p = THEMES.filter(function (t) { return tone === 'all' || t.tone === tone; });
-    return p.length ? p : THEMES;
-  }
+  function sizeOf(t) { return t.length <= 55 ? 'xl' : t.length <= 90 ? 'lg' : t.length <= 140 ? 'md' : 'sm'; }
+  function wordsHTML(t) { return t.split(' ').map(function (w, k) { return '<span class="w" style="--i:' + k + '">' + esc(w) + ' </span>'; }).join(''); }
 
-  // Walk the looks in a fixed shuffled order so every look appears before any repeats
-  // and neighbours differ. Looks with a word limit are skipped for quotes that are too long.
-  function assignLooks() {
-    var list = pool();
-    var rnd = mulberry(20261208);
-    var order = list.map(function (_, i) { return i; });
-    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var ptr = 0;
-    looks = quotes.map(function (q) {
-      var forced = pickTheme(q.theme);
-      if (forced) return forced;
-      var words = q.text.split(/\s+/).length;
-      for (var tries = 0; tries < order.length; tries++) {
-        var th = list[order[ptr % order.length]];
-        ptr++;
-        if (!th.maxWords || words <= th.maxWords) return th;
-      }
-      return list.reduce(function (a, b) { return (b.maxWords || 1e9) > (a.maxWords || 1e9) ? b : a; }, list[0]);
+  /* ------------------------------------------------------------------ origin ruler
+     Logarithmic in "years before now", so antiquity and the last century both stay readable. */
+
+  var TICKS = [[-500, '500 BC'], [1000, '1000'], [1800, '1800'], [1900, '1900'], [2000, '2000'], [NOW, 'Now']];
+  function pos(y) { return (1 - Math.log1p(NOW - y) / Math.log1p(NOW - minYear)) * 100; }
+
+  function originHTML(c) {
+    var h = '<div class="axis"></div>';
+    TICKS.forEach(function (t, k) {
+      if (t[0] < minYear) return;
+      var p = pos(t[0]);
+      h += '<i class="tick" style="left:' + p + '%"></i><span class="tl' + (k === TICKS.length - 1 ? ' end' : '') + (k === 1 || k === 3 ? ' opt' : '') + (k === 0 ? ' beg' : '') + '" style="left:' + p + '%">' + t[1] + '</span>';
     });
-  }
-  function pickTheme(key) {
-    if (!key) return null;
-    var n = parseInt(key, 10);
-    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === key) return THEMES[i];
-    return !isNaN(n) && THEMES[n - 1] ? THEMES[n - 1] : null;
-  }
-
-  /* ------------------------------------------------------------------ emphasis */
-
-  var STRAT = {
-    none: function () { return null; },
-    head: function (n) { return n > 1 ? [0, 1] : null; },
-    tail: function (n) { if (n === 1) return [0, 1]; var k = Math.max(1, Math.min(4, Math.round(n * 0.34))); return [n - k, n]; },
-    half: function (n) { return n > 1 ? [Math.ceil(n / 2), n] : null; },
-    longest: function (n, w) {
-      if (n < 3) return STRAT.tail(n);
-      var best = 0, len = 0;
-      w.forEach(function (x, i) { var l = norm(x).length; if (l > len) { len = l; best = i; } });
-      return [best, best + 1];
-    },
-  };
-  var STRUCTURAL = { half: 1 };   // shapes the layout, so quotes.json "em" is ignored
-
-  function emRange(q, strat, words) {
-    var n = words.length;
-    if (strat === 'none') return null;
-    if (q.em && !STRUCTURAL[strat]) {
-      var t = q.em.trim().split(/\s+/).map(norm), nw = words.map(norm);
-      for (var i = 0; i + t.length <= n; i++) {
-        var ok = true;
-        for (var k = 0; k < t.length; k++) if (nw[i + k] !== t[k]) { ok = false; break; }
-        if (ok && t.length < n) return [i, i + t.length];
-      }
+    if (c.yearNum != null) {
+      var p2 = Math.max(0, Math.min(100, pos(c.yearNum)));
+      h += '<span class="dot" style="left:' + p2 + '%"></span><span class="pl' + (p2 < 14 ? ' l' : '') + '" style="left:' + p2 + '%">' + (c.place ? esc(c.place) + ' · ' : '') + esc(c.yearText || yearLabel(c.yearNum)) + '</span>';
+    } else {
+      h += '<span class="pl und l" style="left:0">Undated' + (c.place ? ' · ' + esc(c.place) : '') + '</span>';
     }
-    return (STRAT[strat] || STRAT.none)(n, words);
+    return h;
+  }
+  function originLabel(c) {
+    return c.yearNum != null ? 'Written ' + (c.yearText || yearLabel(c.yearNum)) + (c.place ? ' in ' + c.place : '') : 'Undated' + (c.place ? ', ' + c.place : '');
   }
 
-  /* ------------------------------------------------------------------ poster */
+  /* ------------------------------------------------------------------ render */
 
-  var VARS = ['bg', 'fg', 'dim', 'accent', 'accent2', 'head', 'bandfg', 'dot', 'line', 'font', 'fw', 'ls', 'lh', 'tt', 'rpad', 'heart'];
+  function heartCount(i) { var n = counts[quotes[i].id] || 0; return API && n > 0 ? compact(n) : ''; }
 
-  function buildQT(q, th) {
-    var words = q.text.split(/\s+/), n = words.length;
-    var r = emRange(q, th.em || 'none', words);
-    var qt = el('div', 'qt'), holder = qt;
-    words.forEach(function (w, i) {
-      if (r && i === r[0]) { holder = el('span', 'em'); qt.appendChild(holder); }
-      var s = el('span', 'w', w);
-      s.style.setProperty('--i', i);
-      holder.appendChild(s);
-      if (r && i === r[1] - 1) holder = qt;
-      if (i < n - 1) holder.appendChild(document.createTextNode(' '));
-    });
-    return { qt: qt, words: words };
+  function renderToday() {
+    var q = quotes[cur], c = q.cite;
+    var el = $('#q');
+    el.dataset.size = sizeOf(q.text);
+    el.innerHTML = wordsHTML(q.text);
+    var by = $('#by');
+    if (c.name || c.tag) {
+      by.innerHTML = '<span class="nm"></span>' + (c.tag ? '<span class="tag">' + esc(c.tag) + '</span>' : '');
+      scramble(by.firstChild, c.name || c.tag, 620);
+    } else by.innerHTML = '';
+    $('#src').innerHTML = srcHTML(c);
+    var o = $('#origin'); o.innerHTML = originHTML(c); o.setAttribute('aria-label', originLabel(c));
+    $('#kicker').textContent = cur === daily ? 'For the day ahead' : 'From the collection';
+    $('#no').textContent = pad3(cur + 1); $('#no2').textContent = pad3(cur + 1);
+    $('#cta').hidden = !q.why;
   }
 
-  var CURSOR = [
-    'w..........', 'ww.........', 'wkw........', 'wkkw.......', 'wkkkw......', 'wkkkkw.....', 'wkkkkkw....', 'wkkkkkkw...',
-    'wkkkkkkkw..', 'wkkkkkkkkw.', 'wkkkkkkkkkw', 'wkkkkkwwwww', 'wkkwkkw....', 'wkw.wkkw...', 'ww..wkkw...', 'w....wkkw..',
-    '.....wkkw..', '......ww...'];
-  function cursorSVG() {
-    var rects = '';
-    CURSOR.forEach(function (row, y) {
-      for (var x = 0; x < row.length; x++) {
-        var c = row[x];
-        if (c === 'w' || c === 'k') rects += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + (c === 'w' ? '#fff' : '#000') + '"/>';
-      }
-    });
-    return '<svg viewBox="0 0 11 18" shape-rendering="crispEdges" aria-hidden="true">' + rects + '</svg>';
-  }
-  function asterisk() {
-    return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3V97M3 50H97M17 17L83 83M83 17L17 83" fill="none" stroke="currentColor" stroke-width="13"/></svg>';
+  function rulerHTML(q) {
+    var k = q.why.kept, ci = chapterOf(q.why), r = lifeRange();
+    if (!k || !r) return '';
+    var span = r.b - r.a, h = '<div class="ruler" role="img" aria-label="Kept ' + esc(keptText(k)) + (ci >= 0 ? ', chapter ' + chapters[ci].n + ', ' + esc(chapters[ci].name) : '') + '">';
+    if (chapters.length) {
+      chapters.forEach(function (c, i) {
+        h += '<div class="seg' + (i === ci ? ' on' : '') + '" style="left:' + (c.from - r.a) / span * 100 + '%;width:' + (c.to - c.from) / span * 100 + '%">' + c.n + '</div>';
+      });
+    } else h += '<div class="line"></div>';
+    var p = (k.k - r.a) / span * 100;
+    h += '<span class="pin" style="left:' + p + '%"></span><span class="pl' + (p < 14 ? ' l' : p > 86 ? ' r' : '') + '" style="left:' + p + '%">Kept ' + esc(keptText(k)) + '</span>';
+    var step = span > 24 ? 5 : span > 10 ? 2 : 1;
+    for (var y = Math.ceil(r.a / step) * step; y <= r.b; y += step) h += '<span class="yr" style="left:' + (y - r.a) / span * 100 + '%">' + y + '</span>';
+    return h + '</div>';
   }
 
-  var DECO = {
-    dots: function () { return el('div', 'deco d-dots'); },
-    grid: function () { return el('div', 'deco d-grid'); },
-    cursor: function () { var d = el('span', 'deco d-cursor'); d.innerHTML = cursorSVG(); return d; },
-  };
-
-  // The name line: author, or origin + kind for proverbs. `splitFirst` colours the first word.
-  function nameEl(c, splitFirst) {
-    if (!c.name && !c.tag) return null;
-    var by = el('div', 'by');
-    if (c.name) {
-      var name = el('span', 'name');
-      if (splitFirst) {
-        var parts = c.name.split(' ');
-        name.appendChild(el('b', null, parts[0]));
-        if (parts.length > 1) name.appendChild(document.createTextNode(' ' + parts.slice(1).join(' ')));
-      } else name.textContent = c.name;
-      by.appendChild(name);
+  function renderWhy() {
+    var q = quotes[cur], c = q.cite, w = q.why, L = $('#wleft'), R = $('#wright');
+    L.innerHTML = '<div class="wq" data-size="' + sizeOf(q.text) + '">' + esc(q.text) + '</div>' +
+      (c.name ? '<p class="by">' + esc(c.name) + '</p>' : '') + '<p class="src">' + srcHTML(c) + '</p>' +
+      ((w && rulerHTML(q)) || '<div class="origin mini" role="img" aria-label="' + esc(originLabel(c)) + '">' + originHTML(c) + '</div>');
+    if (w) {
+      var ci = chapterOf(w), bits = '';
+      if (w.kept) bits += '<span>Kept <b>' + esc(keptText(w.kept)) + '</b></span>';
+      if (ci >= 0) bits += '<span>Chapter <b>' + chapters[ci].n + ' · ' + esc(chapters[ci].name) + '</b></span>';
+      if (w.tags.length) bits += '<span class="tags">' + w.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>';
+      R.innerHTML = '<div class="eyebrow">Why I kept it</div>' + (bits ? '<div class="when">' + bits + '</div>' : '') +
+        w.story.split(/\n\s*\n/).filter(Boolean).map(function (p) { return '<p class="note">' + esc(p) + '</p>'; }).join('') +
+        (w.changed.length ? '<p class="lab">What it changed</p><ol class="moves">' + w.changed.map(function (m, k) { return '<li><b>0' + (k + 1) + '</b><span>' + esc(m) + '</span></li>'; }).join('') + '</ol>' : '') +
+        (w.ask ? '<div class="ask"><p class="lab">Carry this into today</p><p class="qq">' + esc(w.ask) + '</p></div>' : '');
+    } else {
+      R.innerHTML = '<div class="empty"><div class="eyebrow">Why I kept it</div><p>No note on this one yet.</p><small>When there is one, it appears here with the chapter of life it belongs to, and a question to carry into the day.</small></div>';
     }
-    if (c.tag) by.appendChild(el('span', 'tag', c.tag));
-    return by;
   }
 
-  // Source + year, as one line.
-  function metaEl(c) {
-    if (!c.title && !c.yearText) return null;
-    var m = el('div', 'meta');
-    if (c.title) m.appendChild(srcEl(c));
-    if (c.yearText) m.appendChild(el('span', 'yr', c.yearText));
-    return m;
+  function renderLove() {
+    if (cur < 0) return;
+    var id = quotes[cur].id, on = loved.has(id), n = counts[id] || 0, b = $('#love');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('#count').textContent = heartCount(cur);
+    b.setAttribute('aria-label', (on ? 'Remove your love from this quote' : 'Love this quote') + (API && n ? ', ' + n + ' so far' : ''));
   }
 
-  // The caption row at the bottom of a poster: name, source and year, timeline.
-  function foot(q, opts) {
-    opts = opts || {};
-    var parts = [nameEl(q.cite, opts.splitFirst), opts.noMeta ? null : metaEl(q.cite), opts.noTL ? null : timeline(q)].filter(Boolean);
-    if (!parts.length) return null;
-    var f = el('footer', 'foot');
-    parts.forEach(function (p) { f.appendChild(p); });
-    return f;
+  function announce() {
+    var q = quotes[cur], c = q.cite, bits = [c.name, c.title, c.yearText].filter(Boolean);
+    $('#sr').textContent = '“' + q.text + '”' + (bits.length ? ', ' + bits.join(', ') : '') + '. ' + (cur + 1) + ' of ' + quotes.length + '.';
   }
 
-  var LAYOUT = {
-    // Header strip (source, year, number), huge caps, badge, name and timeline underneath.
-    purpose: function (c) {
-      var q = c.q, cite = q.cite;
-      var head = el('header', 'head');
-      head.appendChild(cite.title ? srcEl(cite) : el('span', null, cite.kindLabel));
-      head.appendChild(el('i'));
-      head.appendChild(el('span', null, cite.yearText || (q.tags || []).filter(function (t) { return t !== 'to-review'; })[0] || 'Collection'));
-      head.appendChild(el('i'));
-      head.appendChild(el('span', null, c.n + ' / ' + c.total));
-      var badge = el('span', 'badge'); badge.innerHTML = asterisk();
-      if (c.words.length > 1 && norm(c.words[0]).length <= 5) c.qt.insertBefore(badge, c.qt.firstChild);
-      else { badge.className = 'badge small'; head.appendChild(badge); }
-      var mark = el('span', 'mark', String(c.n));
-      var ws = c.qt.querySelectorAll('.w'); if (ws.length) ws[ws.length - 1].appendChild(mark);
-      return { before: [head], after: [foot(q, { splitFirst: true, noMeta: true })] };
-    },
-
-    // Ruled header carries the whole citation; the rule underneath is the timeline.
-    swiss: function (c) {
-      var q = c.q, cite = q.cite;
-      var head = el('header', 'head');
-      var a = el('div', 'a');
-      if (cite.name) a.appendChild(el('span', 'name', cite.name));
-      if (cite.tag) a.appendChild(el('span', 'tag', cite.tag));
-      var b = el('div', 'b'); if (cite.title) b.appendChild(srcEl(cite));
-      var y = el('div', 'y', cite.yearText);
-      var n = el('div', 'n', 'No. ' + pad2(c.n));
-      head.append(a, b, y, n);
-      var tl = timeline(q); if (tl) head.appendChild(tl);
-      return { before: [head] };
-    },
-
-    // A band behind the closing words, connector dots, the name as a button.
-    highlight: function (c) { var f = foot(c.q); if (f) f.classList.add('btn'); return { after: [f] }; },
-
-    cursor: function (c) { return { after: [foot(c.q)] }; },
-    ghost: function (c) { return { after: [foot(c.q)] }; },
-  };
-
-  function buildPoster(q, th, i) {
-    var p = el('article', 'poster');
-    p.dataset.l = th.layout;
-    p.dataset.t = th.id;
-    p.dataset.g = th.ground;
-    p.setAttribute('aria-label', 'Quote ' + (i + 1) + ' of ' + quotes.length);
-    VARS.forEach(function (k) { if (th[k] != null) p.style.setProperty('--' + k, th[k]); });
-    if (th.rpad) p.dataset.rpad = '1';
-
-    var built = buildQT(q, th);
-    var ctx = { q: q, th: th, n: i + 1, total: quotes.length, qt: built.qt, words: built.words };
-    var lay = (LAYOUT[th.layout] || LAYOUT.cursor)(ctx);
-
-    var slot = el('div', 'slot');
-    var bq = el('blockquote', 'q');
-    bq.appendChild(built.qt);
-    slot.appendChild(bq);
-
-    (th.deco || []).forEach(function (k) { var d = DECO[k] && DECO[k](q, th); if (d) p.appendChild(d); });
-    (lay.before || []).forEach(function (n) { if (n) p.appendChild(n); });
-    p.appendChild(slot);
-    (lay.after || []).forEach(function (n) { if (n) p.appendChild(n); });
-    return p;
-  }
-
-  /* ------------------------------------------------------------------ fitting */
-
-  // Find the biggest font size at which the quote still fits its slot.
-  // `bleed` lets a look run that fraction of a line past the slot (the Swiss crop).
-  function fit(p, th) {
-    var slot = p.querySelector('.slot'), q = p.querySelector('.q');
-    if (!slot || !q) return;
-    var H = slot.clientHeight, W = slot.clientWidth;
-    if (!H || !W) return;
-    var lh = parseFloat(th.lh) || 1, bleed = th.bleed || 0;
-    var lo = 10, hi = Math.max(16, Math.min(H, W) * (th.max || 0.5));
-    function ok(s) {
-      q.style.fontSize = s + 'px';
-      return q.scrollWidth <= q.clientWidth + 1 && q.offsetHeight <= H + bleed * s * lh + 1;
-    }
-    if (ok(hi)) return;
-    while (hi - lo > 0.5) {
-      var mid = (lo + hi) / 2;
-      if (ok(mid)) lo = mid; else hi = mid;
-    }
-    q.style.fontSize = lo + 'px';
-  }
-
-  /* ------------------------------------------------------------------ fonts */
-
-  function fontsFor(th, q) {
+  function fontsReady() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    var sample = (q.text + ' ' + q.cite.name + ' ' + q.cite.title).slice(0, 240);
-    var w = th.fw || 700;
-    var jobs = [
-      document.fonts.load(w + ' 32px ' + th.font, sample),
-      document.fonts.load('italic ' + w + ' 32px ' + th.font, sample),
-    ].map(function (p) { return p.catch(function () {}); });
-    return Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 900); })]);
+    var jobs = [document.fonts.load('300 40px Newsreader'), document.fonts.load('400 12px "IBM Plex Mono"')].map(function (p) { return p.catch(function () {}); });
+    return Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 1200); })]);
   }
 
-  /* ------------------------------------------------------------------ show */
-
-  function show(i, dir, opts) {
+  function show(i, opts) {
     opts = opts || {};
     if (!quotes.length) return;
-    i = (i + quotes.length) % quotes.length;
-    var token = ++navToken;
-    var q = quotes[i];
-    var th = opts.theme || FORCE_THEME && pickTheme(FORCE_THEME) || looks[i];
-
-    fontsFor(th, q).then(function () {
-      if (token !== navToken) return;
-      var old = curEl;
-      stage.querySelectorAll('.poster').forEach(function (n) { if (n !== old) n.remove(); });
-
-      var p = buildPoster(q, th, i);
-      if (old && !EMBED) p.classList.add(REDUCED ? 'enter-fade' : dir < 0 ? 'enter-prev' : 'enter-next');
-      stage.appendChild(p);
-      fit(p, th);
-      curEl = p;
-      cur = i;
-      p.__theme = th;
-
-      if (old) {
-        var done = function () { old.remove(); };
-        if (EMBED) done();
-        else { p.addEventListener('animationend', function h(e) { if (e.target === p) { p.removeEventListener('animationend', h); done(); } }); setTimeout(done, 1500); }
-      }
-
-      applyChrome(th, i);
-      announce(q, i);
-      if (!opts.keepHash && !EMBED) history.replaceState(null, '', '#' + q.id);
-      prefetch(i);
-    });
+    cur = (i + quotes.length) % quotes.length;
+    hot = cur;
+    renderToday(); renderWhy(); renderLove(); announce(); markAtlas();
+    if (!opts.keepHash) history.replaceState(null, '', location.pathname + location.search + '#' + quotes[cur].id);
+    ripple(); maskSoon();
   }
-
-  function prefetch(i) {
-    [1, -1, 2].forEach(function (d) {
-      var j = (i + d + quotes.length) % quotes.length;
-      fontsFor(looks[j], quotes[j]);
-    });
-  }
-
-  function applyChrome(th, i) {
-    var ui = th.ui || {};
-    var bg = ui.bg || th.bg;
-    root.style.setProperty('--ui', ui.fg || th.fg);
-    root.style.setProperty('--uibg', bg);
-    root.style.setProperty('--heart', th.heart || '#ff3b5c');
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', bg);
-    els.pos.textContent = (i + 1) + ' / ' + quotes.length;
-    renderLove();
-  }
-
-  function announce(q, i) {
-    var c = q.cite, bits = [c.name, c.title ? (c.typeLabel ? c.typeLabel + ': ' : '') + c.title : '', c.yearText].filter(Boolean);
-    els.sr.textContent = '“' + q.text + '”' + (bits.length ? ', ' + bits.join(', ') : '') + '. ' + (i + 1) + ' of ' + quotes.length + '.';
-  }
-
-  function go(d) { show(cur + d, d); }
+  function go(d) { show(cur + d); }
   function randomQuote() {
     if (quotes.length < 2) return;
     var j; do { j = Math.floor(Math.random() * quotes.length); } while (j === cur);
-    show(j, j > cur ? 1 : -1);
-  }
-  function reroll() {
-    if (cur < 0) return;
-    var q = quotes[cur], now = curEl && curEl.__theme, words = q.text.split(/\s+/).length;
-    var list = pool().filter(function (t) { return t !== now && (!t.maxWords || words <= t.maxWords); });
-    if (!list.length) return;
-    show(cur, 1, { theme: list[Math.floor(Math.random() * list.length)], keepHash: true });
+    show(j);
   }
 
-  function cycleTone() {
-    tone = TONES[(TONES.indexOf(tone) + 1) % TONES.length];
-    writeJSON('quotes:tone', tone);
-    assignLooks();
-    renderTone();
-    toast(TONE_TEXT[tone]);
-    if (cur >= 0) show(cur, 1, { keepHash: true });
+  /* ------------------------------------------------------------------ screens */
+
+  function setScreen(name) {
+    if (name === 'why' && !hasAnyWhy()) name = 'today';
+    if (name === screen) return;
+    screen = name;
+    body.dataset.screen = name;
+    $$('[data-go]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.go === name ? 'true' : 'false'); });
+    var back = name === 'why';
+    $('#ctaT').textContent = back ? 'Back to the quote' : 'Why I kept it';
+    $('#cta').setAttribute('aria-label', back ? 'Back to the quote' : 'Why I kept it');
+    if (name === 'atlas') { buildAtlas(); markAtlas(); }
+    ripple(); maskSoon();
   }
-  function renderTone() {
-    els.tone.dataset.tone = tone;
-    els.tone.setAttribute('aria-label', 'Looks: ' + TONE_TEXT[tone].toLowerCase() + '. Change');
+  function hasAnyWhy() { return quotes.some(function (q) { return q.why; }); }
+
+  /* ------------------------------------------------------------------ atlas */
+
+  function buildAtlas() {
+    var host = $('#ahost'), W = host.clientWidth, H = host.clientHeight;
+    var life = lifeRange(), anyWhy = hasAnyWhy();
+
+    $('#alist').innerHTML = quotes.map(function (q, k) {
+      var ci = chapterOf(q.why);
+      return '<li><button type="button" data-i="' + k + '"><b>' + pad3(k + 1) + '</b><span>' + esc(q.text.length > 64 ? q.text.slice(0, 61) + '…' : q.text) + '</span><em>' + esc((q.cite.name || '').split(' ').slice(-1)[0]) + '</em>' +
+        (q.why && q.why.kept ? '<u>' + (ci >= 0 ? 'Ch. ' + chapters[ci].n + ' · ' : '') + esc(keptText(q.why.kept)) + '</u>' : '') + '</button></li>';
+    }).join('');
+    $$('#alist button').forEach(function (b) { b.onclick = function () { show(+b.dataset.i); setScreen('today'); }; });
+
+    var withNote = quotes.filter(function (q) { return q.why; }).length;
+    $('#acount').textContent = (withNote ? withNote + ' with a note · ' : '') + quotes.length + ' quotes';
+    $('#aTitle').innerHTML = anyWhy && life ? 'Where they come from.<br>Where they landed.' : 'Where they come from.';
+    $('#aSub').textContent = anyWhy && life ? 'Top: when each was written. Bottom: the chapter of life it helped with. A thread joins the two.' : 'When each was written or said. Hover one to read it.';
+
+    if (PHONE.matches || !W || !H) { host.innerHTML = ''; return; }
+
+    var x0 = Math.round(Math.min(160, Math.max(96, W * 0.15))), x1 = W - 30, bh = 34, hasLife = anyWhy && !!life;
+    var GC = Math.max(4, Math.floor((x0 - 36) / 11));   // columns in the undated gutter
+    var yO = hasLife ? Math.round(H * 0.24) : Math.round(H * 0.42), yL = Math.round(H * 0.78);
+    var map = [[minYear, 0], [500, 0.2], [1700, 0.27], [1900, 0.6], [NOW, 1]];
+    function ox(y) {
+      for (var k = 1; k < map.length; k++) if (y <= map[k][0]) { var a = map[k - 1], b = map[k]; return x0 + (a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0])) * (x1 - x0); }
+      return x1;
+    }
+    function lx(y) { return x0 + (y - life.a) / (life.b - life.a) * (x1 - x0); }
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="Quotes by origin and life chapter">';
+    s += '<text class="lane" x="0" y="' + (yO - 78) + '">Origin</text><text x="0" y="' + (yO - 62) + '">when it was said</text>';
+    s += '<line x1="' + x0 + '" x2="' + ox(500) + '" y1="' + yO + '" y2="' + yO + '" stroke="rgba(var(--acc),.45)"/>';
+    s += '<line x1="' + ox(500) + '" x2="' + ox(1700) + '" y1="' + yO + '" y2="' + yO + '" stroke="rgba(var(--acc),.25)" stroke-dasharray="1 6"/>';
+    s += '<line x1="' + ox(1700) + '" x2="' + x1 + '" y1="' + yO + '" y2="' + yO + '" stroke="rgba(var(--acc),.45)"/>';
+    [[minYear, minYear < 0 ? (-minYear) + ' BC' : String(minYear)], [0, '1 AD'], [500, '500'], [1700, '1700'], [1800, '1800'], [1900, '1900'], [2000, '2000'], [NOW, 'Now']].forEach(function (t) {
+      if (t[0] < minYear || (t[0] === 0 && minYear === 0)) return;
+      var x = ox(t[0]);
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + (yO - 4) + '" y2="' + (yO + 4) + '" stroke="rgba(var(--acc),.4)"/><text x="' + x + '" y="' + (yO + 56) + '" text-anchor="' + (t[0] === NOW ? 'end' : 'middle') + '">' + t[1] + '</text>';
+    });
+    s += '<text x="' + (14 + GC * 11 / 2) + '" y="' + (yO + 56) + '" text-anchor="middle">n.d.</text>';
+
+    if (hasLife) {
+      s += '<text class="lane" x="0" y="' + (yL - 60) + '">My life</text><text x="0" y="' + (yL - 44) + '">when it mattered</text>';
+      var span = life.b - life.a, step = span > 24 ? 5 : span > 10 ? 2 : 1;
+      if (chapters.length) {
+        chapters.forEach(function (c, k) {
+          var a = lx(c.from), b = lx(c.to);
+          s += '<rect class="chap" data-ch="' + k + '" x="' + a + '" y="' + yL + '" width="' + (b - a) + '" height="' + bh + '"/><text x="' + (a + 10) + '" y="' + (yL + bh / 2 + 3.5) + '">' + c.n + ' ' + (b - a > 120 ? esc(c.name) : '') + '</text>';
+        });
+      } else s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yL + '" y2="' + yL + '" stroke="rgba(var(--acc),.4)"/>';
+      for (var y = Math.ceil(life.a / step) * step; y <= life.b; y += step) s += '<text x="' + lx(y) + '" y="' + (yL + bh + 20) + '" text-anchor="middle">' + y + '</text>';
+    }
+
+    // Place the dots; dots that would touch step up or down so each stays hoverable.
+    var und = 0;
+    var items = quotes.map(function (q, k) { return { q: q, k: k, x: q.cite.yearNum == null ? 14 + (und++ % GC) * 11 : ox(q.cite.yearNum), dy: 0 }; });
+    items.sort(function (a, b) { return a.x - b.x; });
+    var placed = [], OFFS = [0, 11, -11, 22, -22, 33, -33, 44, -44];
+    items.forEach(function (it) {
+      for (var o = 0; o < OFFS.length; o++) {
+        var ok = true;
+        for (var p = 0; p < placed.length; p++) if (Math.hypot(placed[p].x - it.x, placed[p].dy - OFFS[o]) < 10.5) { ok = false; break; }
+        if (ok) { it.dy = OFFS[o]; break; }
+      }
+      placed.push(it);
+    });
+    items.sort(function (a, b) { return (a.q.why ? 1 : 0) - (b.q.why ? 1 : 0); });
+    items.forEach(function (it) {
+      var q = it.q, y0 = yO + it.dy, t = '';
+      if (q.why && q.why.kept && hasLife) {
+        var x2 = lx(q.why.kept.k), m = (yO + yL) / 2, yEnd = chapters.length ? yL - 2 : yL;
+        t = '<path class="th" d="M' + it.x + ' ' + y0 + ' C ' + it.x + ' ' + m + ', ' + x2 + ' ' + m + ', ' + x2 + ' ' + yEnd + '"/><circle cx="' + x2 + '" cy="' + yL + '" r="3" fill="var(--accent)"/>';
+      }
+      s += '<g class="star" data-i="' + it.k + '" tabindex="0" role="button" aria-label="' + esc((q.cite.name || 'Quote') + ': ' + q.text) + '">' + t +
+        '<circle cx="' + it.x + '" cy="' + y0 + '" r="12" fill="transparent"/><circle class="st' + (q.why ? '' : ' nn') + '" cx="' + it.x + '" cy="' + y0 + '" r="4.5"/>' +
+        '<text class="nm" x="' + it.x + '" y="' + (y0 - 14) + '" text-anchor="' + (it.x < 130 ? 'start' : 'middle') + '" opacity="0">' + esc(q.cite.name || '') + '</text></g>';
+    });
+    host.innerHTML = s + '</svg>';
+    $$('#ahost .star').forEach(function (g) {
+      var k = +g.dataset.i;
+      g.onmouseenter = g.onfocus = function () { hot = k; markAtlas(); };
+      g.onclick = function () { show(k); setScreen('today'); };
+      g.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); show(k); setScreen('today'); } };
+    });
+  }
+
+  function markAtlas() {
+    if (cur < 0) return;
+    var q = quotes[hot], c = q.cite;
+    $$('#ahost .star').forEach(function (g) {
+      var k = +g.dataset.i;
+      g.classList.toggle('hot', k === hot); g.classList.toggle('cur', k === cur);
+      g.querySelector('.nm').setAttribute('opacity', k === hot || k === cur ? 1 : 0);
+    });
+    var ci = chapterOf(q.why);
+    $$('#ahost .chap').forEach(function (r) { r.classList.toggle('on', +r.dataset.ch === ci); });
+    $('#apT').textContent = '“' + q.text + '”';
+    var m = [c.name, c.yearText].filter(Boolean).join(' · ');
+    if (q.why && q.why.kept) m += '  ·  kept ' + keptText(q.why.kept) + (ci >= 0 ? ', chapter ' + chapters[ci].n + ' ' + chapters[ci].name : '');
+    else if (hasAnyWhy()) m += '  ·  no note yet';
+    $('#apM').textContent = m;
+  }
+
+  /* ------------------------------------------------------------------ atmosphere: mask and ripple */
+
+  var maskTimer;
+  function computeMask() {
+    var rects = [], ph = PHONE.matches, k = ph ? 0.6 : 1;
+    function add(sel, fall) {
+      var el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (r.width) rects.push({ l: r.left, r: r.right, t: r.top, b: r.bottom, fall: fall });
+    }
+    add('.rail', 40); add('#bar', 70 * k);
+    add('.screen .meta', 60);
+    if (screen === 'today') { add('#q', 120 * k); add('#by', 100 * k); add('#src', 90 * k); add('#origin', 80 * k); add('#kicker', 70 * k); }
+    else if (screen === 'why') { add('#wleft', 110 * k); add('#wright', 110 * k); }
+    else { add('#ahost', 50); add('#apanel', 80); add('#aTitle', 100); add('#aSub', 80); }
+    window.QuotesField.setMask(rects);
+  }
+  function maskSoon() { clearTimeout(maskTimer); maskTimer = setTimeout(computeMask, 60); setTimeout(computeMask, 1100); }
+  function ripple() {
+    var rail = PHONE.matches ? 0 : 260;
+    window.QuotesField.ripple(rail + (window.innerWidth - rail) / 2, window.innerHeight - 60);
   }
 
   /* ------------------------------------------------------------------ love */
 
-  function renderLove() {
-    if (cur < 0) return;
-    var id = quotes[cur].id, on = loved.has(id), n = counts[id] || 0;
-    els.love.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.love.classList.toggle('on', on);
-    els.count.textContent = API && n > 0 ? compact(n) : '';
-    els.love.setAttribute('aria-label', (on ? 'Remove your love from this quote' : 'Love this quote') + (API && n ? ', ' + n + ' so far' : ''));
-  }
-
-  function burst(x, y, big) {
+  function burst() {
     if (REDUCED) return;
-    var n = big ? 9 : 7;
-    for (var i = 0; i < n; i++) {
-      var h = el('span', 'pop');
-      h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-      h.style.left = x + 'px'; h.style.top = y + 'px';
-      h.style.setProperty('--dx', (Math.random() * 120 - 60).toFixed(0) + 'px');
-      h.style.setProperty('--dy', (-(80 + Math.random() * 120)).toFixed(0) + 'px');
-      h.style.setProperty('--rot', (Math.random() * 60 - 30).toFixed(0) + 'deg');
-      h.style.setProperty('--s', (0.6 + Math.random() * (big ? 1.4 : 0.8)).toFixed(2));
-      h.style.animationDelay = (i * 25) + 'ms';
-      document.body.appendChild(h);
-      setTimeout(function (n) { n.remove(); }.bind(null, h), 1400);
-    }
+    var b = $('#love');
+    ['+', '·', '*', '+', '·', '*'].forEach(function (ch, k) {
+      var s = document.createElement('span');
+      s.className = 'burst'; s.textContent = ch;
+      var a = k / 6 * Math.PI * 2;
+      s.style.setProperty('--dx', Math.cos(a) * 46 + 'px'); s.style.setProperty('--dy', Math.sin(a) * 34 + 'px');
+      b.appendChild(s);
+      setTimeout(function () { s.remove(); }, 1000);
+    });
   }
 
-  function love(want, at) {
-    if (cur < 0) return;
-    var id = quotes[cur].id, has = loved.has(id);
-    if (want === undefined) want = !has;
-    if (want === has) { if (at) burst(at.x, at.y, true); return; }
-    if (want) {
-      loved.add(id); counts[id] = (counts[id] || 0) + 1;
-      var r = els.love.getBoundingClientRect();
-      burst(at ? at.x : r.left + r.width / 2, at ? at.y : r.top, !!at);
-    } else {
-      loved.delete(id); counts[id] = Math.max(0, (counts[id] || 0) - 1);
-    }
+  function love() {
+    if (cur < 0 || screen === 'atlas') return;
+    var id = quotes[cur].id, want = !loved.has(id);
+    if (want) { loved.add(id); counts[id] = (counts[id] || 0) + 1; burst(); window.QuotesSound.chime(); }
+    else { loved.delete(id); counts[id] = Math.max(0, (counts[id] || 0) - 1); }
     writeJSON('quotes:loved', Array.from(loved));
     renderLove();
-    els.love.classList.remove('pulse'); void els.love.offsetWidth; els.love.classList.add('pulse');
-
+    var b = $('#love'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
     if (!API) return;
     fetch(API + '/?k=' + encodeURIComponent(id) + '&d=' + (want ? 1 : -1), { method: 'POST' })
       .then(function (r) { return r.json(); })
@@ -547,7 +453,7 @@
   }
 
   function loadCounts() {
-    if (!API || EMBED) return;
+    if (!API) return;
     fetch(API + '/').then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.counts) { counts = j.counts; renderLove(); }
     }).catch(function () {});
@@ -557,90 +463,95 @@
 
   var toastTimer;
   function toast(msg, ms) {
-    els.toast.textContent = msg;
-    els.toast.classList.add('on');
+    var t = $('#toast');
+    t.textContent = msg; t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { els.toast.classList.remove('on'); }, ms || 2200);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
   }
-
   function share() {
     if (cur < 0) return;
-    var q = quotes[cur];
-    var url = location.href.split('#')[0] + '#' + q.id;
+    var q = quotes[cur], url = location.href.split('#')[0] + '#' + q.id;
     var text = '“' + q.text + '”' + (q.cite.name ? ' — ' + q.cite.name : '');
-    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
-      navigator.share({ title: 'Quotes by Rodolfo Caldeira', text: text, url: url }).catch(function () {});
-      return;
-    }
+    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'Quotes by Rodolfo Caldeira', text: text, url: url }).catch(function () {}); return; }
     var done = function () { toast('Link copied'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { toast(url, 4000); });
     else toast(url, 4000);
   }
 
-  /* ------------------------------------------------------------------ input */
+  /* ------------------------------------------------------------------ sound + input */
+
+  var eq = $$('.eq i');
+  setInterval(function () {
+    if (document.hidden) return;
+    var lv = window.QuotesSound.levels(), e = 0;
+    eq.forEach(function (b, k) {
+      var h = lv ? Math.max(3, Math.min(18, lv[k + 1] / 255 * 34)) : 3 + (k % 3);
+      b.style.height = h + 'px';
+      if (lv && k < 4) e += lv[k + 1] / 255;
+    });
+    window.QuotesField.setEnergy(lv ? Math.min(1, e / 3) : 0);
+  }, 140);
 
   function bind() {
     $('#prev').addEventListener('click', function () { go(-1); });
     $('#next').addEventListener('click', function () { go(1); });
-    els.love.addEventListener('click', function () { love(); });
-    $('#look').addEventListener('click', reroll);
-    els.tone.addEventListener('click', cycleTone);
-    $('#share').addEventListener('click', share);
+    $('#love').addEventListener('click', love);
+    $('#cta').addEventListener('click', function () { setScreen(screen === 'why' ? 'today' : 'why'); });
+    $('#apGo').addEventListener('click', function () { show(hot); setScreen('today'); });
+    $('#sound').addEventListener('click', function () {
+      window.QuotesSound.toggle().then(function (on) {
+        $('#sound').setAttribute('aria-pressed', on ? 'true' : 'false');
+        $('#soundLabel').textContent = on ? 'Sound on' : 'Sound off';
+      });
+    });
+    $$('[data-go]').forEach(function (b) {
+      var sp = b.querySelector('span');
+      b.addEventListener('click', function () { setScreen(b.dataset.go); });
+      b.addEventListener('mouseenter', function () { scramble(sp, sp.dataset.t, 560); });
+      b.addEventListener('focus', function () { scramble(sp, sp.dataset.t, 560); });
+    });
 
     document.addEventListener('keydown', function (e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || cur < 0) return;
       var k = e.key;
       if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(1); }
       else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(-1); }
-      else if (k === 'ArrowUp') { e.preventDefault(); love(); }
-      else if (k === 'ArrowDown') { e.preventDefault(); reroll(); }
+      else if (k === 'ArrowDown' && screen === 'today' && quotes[cur].why) { e.preventDefault(); setScreen('why'); }
+      else if (k === 'ArrowUp' && screen === 'why') { e.preventDefault(); setScreen('today'); }
+      else if (k === 'Escape' && screen !== 'today') setScreen('today');
       else if (k === ' ' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); go(e.shiftKey ? -1 : 1); }
-      else if (k === 'Home') { e.preventDefault(); show(0, -1); }
-      else if (k === 'End') { e.preventDefault(); show(quotes.length - 1, 1); }
+      else if (k === 'Home') { e.preventDefault(); show(0); }
+      else if (k === 'End') { e.preventDefault(); show(quotes.length - 1); }
       else if (k === 'r' || k === 'R') randomQuote();
       else if (k === 'l' || k === 'L') love();
-      else if (k === 't' || k === 'T') reroll();
-      else if (k === 'd' || k === 'D') cycleTone();
       else if (k === 'c' || k === 'C') share();
+      else if (k === '1') setScreen('today');
+      else if (k === '2') setScreen('why');
+      else if (k === '3') setScreen('atlas');
     });
 
-    // Double-click or double-tap the poster to love it.
-    stage.addEventListener('dblclick', function (e) { love(true, { x: e.clientX, y: e.clientY }); });
-
-    // Swipe on touch screens.
-    var sx = 0, sy = 0, st = 0, lastTap = 0;
-    stage.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
+    // Swipe left and right on touch screens.
+    var sx = 0, sy = 0, st = 0;
+    document.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (screen === 'atlas' || e.target.closest('.rail, .bar, .alist')) return;
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 700) { go(dx < 0 ? 1 : -1); return; }
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-        var now = Date.now();
-        if (now - lastTap < 320) { love(true, { x: t.clientX, y: t.clientY }); lastTap = 0; } else lastTap = now;
-      }
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 700) go(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    // Wheel / trackpad: one step per gesture.
-    var wheelLock = 0;
-    window.addEventListener('wheel', function (e) {
-      var now = Date.now();
-      if (now < wheelLock || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 30) return;
-      wheelLock = now + 900;
-      go((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
-    }, { passive: true });
-
-    window.addEventListener('hashchange', function () {
-      var i = indexFromHash();
-      if (i >= 0 && i !== cur) show(i, i > cur ? 1 : -1, { keepHash: true });
-    });
+    window.addEventListener('hashchange', function () { var i = indexFromHash(); if (i >= 0 && i !== cur) show(i, { keepHash: true }); });
 
     var rt;
     window.addEventListener('resize', function () {
       clearTimeout(rt);
-      rt = setTimeout(function () { if (curEl && curEl.__theme) { var q = curEl.querySelector('.q'); q.style.fontSize = ''; fit(curEl, curEl.__theme); } }, 80);
+      rt = setTimeout(relayout, 120);
     });
-    if (document.fonts && document.fonts.addEventListener) {
-      document.fonts.addEventListener('loadingdone', function () { if (curEl && curEl.__theme) fit(curEl, curEl.__theme); });
-    }
+    if (PHONE.addEventListener) PHONE.addEventListener('change', relayout);
+  }
+
+  function relayout() {
+    if (screen === 'atlas') { buildAtlas(); markAtlas(); }
+    computeMask();
   }
 
   function indexFromHash() {
@@ -653,43 +564,68 @@
 
   /* ------------------------------------------------------------------ boot */
 
+  function dateText() {
+    var d = new Date();
+    return DAYS[d.getDay()] + ' ' + pad2(d.getDate()) + ' ' + MO[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
   function fail(msg) {
-    var p = el('article', 'poster');
-    p.dataset.l = 'cursor';
-    p.style.setProperty('--bg', '#1233f0'); p.style.setProperty('--fg', '#fff');
-    p.style.setProperty('--font', '"Inter Tight", system-ui, sans-serif'); p.style.setProperty('--fw', '700');
-    p.style.setProperty('--lh', '1');
-    var s = el('div', 'slot'), b = el('blockquote', 'q'), t = el('div', 'qt', msg);
-    b.appendChild(t); s.appendChild(b); p.appendChild(s); stage.appendChild(p);
-    b.style.fontSize = 'clamp(24px, 6vmin, 64px)';
-    els.ui.hidden = true;
+    $('#q').dataset.size = 'md'; $('#q').innerHTML = wordsHTML(msg);
+    $('#kicker').textContent = ''; $('#bar').hidden = true; $('.tree').hidden = true;
+  }
+
+  function setupNav() {
+    var anyWhy = hasAnyWhy(), n = 1;
+    $$('.tree .nav').forEach(function (b) {
+      if (b.dataset.go === 'why') b.hidden = !anyWhy;
+      if (!b.hidden) b.querySelector('b').textContent = pad2(n++);
+    });
+    var items = $$('.tree .nav').filter(function (b) { return !b.hidden; });
+    items.forEach(function (b, i) { b.querySelector('i').textContent = i === items.length - 1 ? '└─' : '├─'; });
+  }
+
+  function start() {
+    var glow = params.get('glow') || CFG.glow || 'ice';
+    document.documentElement.style.setProperty('--acc', GLOWS[glow] || GLOWS.ice);
+    window.QuotesField.init({ canvas: $('#field'), mode: params.get('field') || CFG.field || 'drift', rgb: GLOWS[glow] || GLOWS.ice });
+
+    var d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    // The quote of the day skips anything still tagged "to-review".
+    var pool = quotes.map(function (q, i) { return i; }).filter(function (i) { return quotes[i].tags.indexOf('to-review') < 0; });
+    if (!pool.length) pool = quotes.map(function (q, i) { return i; });
+    daily = pool[day % pool.length];
+    $('#date').textContent = dateText();
+    $('#total').textContent = pad3(quotes.length); $('#total2').textContent = pad3(quotes.length);
+    if (demo) $('#demoTag').textContent = 'Demo · sample notes';
+    setupNav();
+
+    var first = indexFromHash();
+    var qp = params.get('q');
+    if (qp) for (var i = 0; i < quotes.length; i++) if (quotes[i].id === qp || String(i + 1) === qp) first = i;
+    if (first < 0) {
+      var mode = CFG.start || (CFG.startRandom === false ? 'first' : 'daily');
+      first = mode === 'first' ? 0 : mode === 'random' ? Math.floor(Math.random() * quotes.length) : daily;
+    }
+    show(first, { keepHash: indexFromHash() >= 0 });
+    var sc = params.get('screen');
+    if (sc === 'why' || sc === 'atlas') setScreen(sc);
+    loadCounts();
   }
 
   function boot() {
     bind();
-    renderTone();
-    fetch('quotes.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (data) {
-        quotes = normalise(Array.isArray(data) ? data : data.quotes || []);
-        if (!quotes.length) return fail('No quotes yet. Add some to quotes.json.');
-        assignLooks();
-        var start = indexFromHash();
-        var qp = params.get('q');
-        if (qp) { for (var i = 0; i < quotes.length; i++) if (quotes[i].id === qp || String(i + 1) === qp) start = i; }
-        if (start < 0) start = CFG.startRandom === false ? 0 : Math.floor(Math.random() * quotes.length);
-        show(start, 1, { keepHash: indexFromHash() >= 0 });
-        loadCounts();
-        hint();
-      })
-      .catch(function () { fail('Could not load quotes.json. If you opened index.html from disk, serve the folder instead: python3 -m http.server'); });
-  }
-
-  function hint() {
-    if (EMBED) return;
-    if (readJSON('quotes:hint2', false)) return;
-    var touch = window.matchMedia('(pointer: coarse)').matches;
-    setTimeout(function () { toast(touch ? 'Swipe to browse. Double-tap to love.' : '← → browse   ↑ love   ↓ new look   D dark or light', 5600); writeJSON('quotes:hint2', true); }, 2200);
+    var jobs = [fetch('quotes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })];
+    if (params.has('demo')) jobs.push(fetch('tools/demo-why.json').then(function (r) { return r.json(); }).catch(function () { return null; }));
+    Promise.all(jobs.concat([fontsReady()])).then(function (res) {
+      var data = res[0]; demo = params.has('demo') ? res[1] : null;
+      chapters = normChapters(demo && demo.chapters ? demo.chapters : CFG.chapters);
+      quotes = normalise(Array.isArray(data) ? data : data.quotes || []);
+      if (!quotes.length) { window.QuotesField.init({ canvas: $('#field'), mode: 'drift', rgb: GLOWS.ice }); return fail('No quotes yet. Add some to quotes.json.'); }
+      start();
+    }).catch(function () {
+      window.QuotesField.init({ canvas: $('#field'), mode: 'drift', rgb: GLOWS.ice });
+      fail('Could not load quotes.json. If you opened index.html from disk, serve the folder instead: python3 -m http.server');
+    });
   }
 
   boot();

@@ -1,17 +1,18 @@
 # Quotes
 
-Quotes collected over the years, each set as its own typographic poster. Live at **https://rodolfocaldeira.com/quotes/**.
+Quotes collected over the years: where each one comes from, and why it mattered. A dark, quiet page with a faint ASCII glow drifting behind one quote at a time. Live at **https://rodolfocaldeira.com/quotes/**.
 
-- Arrow keys browse: `←` `→` previous and next, `↑` love, `↓` new look for this quote.
-- Also: `Space` next, `R` random, `D` dark / light / all looks, `C` copy link, double-click (or double-tap) a poster to love it, swipe on a phone.
-- Every quote has a link of its own (`/quotes/#some-quote-id`).
-- 23 looks in five layouts, on dark and light grounds (see them all at [`looks.html`](looks.html)). No build step, no dependencies: plain HTML, CSS and JavaScript, one self-hosted typeface (Inter Tight).
+- `←` `→` browse, `L` (or the heart) loves, `↓` opens "Why I kept it" when a quote has a note, `↑` goes back. Also `Space` next, `R` random, `1` `2` `3` switch screen, `C` copy a link to the quote. Swipe on a phone.
+- Three screens: **Today** (the quote and where it comes from), **Why I kept it** (your note, the chapter of life, a question for the day) and **Atlas** (every quote on a map of when it was said and when it mattered to you).
+- The quote opens on the quote of the day. Every quote has a link of its own (`/quotes/#some-quote-id`).
+- Optional ambient sound (a slow generative drone), off until you click the speaker.
+- No build step, no dependencies: plain HTML, CSS and JavaScript. Fonts (Newsreader, IBM Plex Mono) are self-hosted.
 
-The design system is written down in [`DESIGN.md`](DESIGN.md).
+The design language is written down in [`DESIGN.md`](DESIGN.md).
 
 ## Add your quotes
 
-Everything comes from [`quotes.json`](quotes.json), a list of objects (the ones in there now are samples, replace them):
+Everything comes from [`quotes.json`](quotes.json), a list of objects:
 
 ```json
 [
@@ -21,7 +22,8 @@ Everything comes from [`quotes.json`](quotes.json), a list of objects (the ones 
     "author": "Marcus Aurelius",
     "source": "Meditations",
     "sourceType": "book",
-    "year": "c. 170 AD"
+    "year": "c. 170 AD",
+    "place": "Rome"
   },
   {
     "id": "proverb-fall-seven",
@@ -39,18 +41,14 @@ Everything comes from [`quotes.json`](quotes.json), a list of objects (the ones 
 | `origin`     | a tradition, for proverbs: `"Japanese"` shows as "Japanese proverb" when there is no author |
 | `kind`       | `"proverb"`, `"lyric"`, `"saying"`... Shown as a tag next to an author, or as the name when there is none |
 | `source`     | title of the book, speech, poem... Or an object: `{ "title": "...", "type": "book", "year": 1974 }` |
-| `sourceType` | `book`, `speech`, `poem`, `essay`, `article`, `paper`, `letter`, `play`, `film`, `song`, `interview`... Shown as a small label; books, films and plays set the title in italics |
-| `year`       | `1974`, `-399` for 399 BC, or text such as `"c. 170 AD"` or `"c. 400 BC"`. Drives the timeline |
+| `sourceType` | `book`, `speech`, `poem`, `essay`, `article`, `paper`, `letter`, `play`, `film`, `song`, `interview`... Shown as a small label before the title |
+| `year`       | `1974`, `-399` for 399 BC, or text such as `"c. 170 AD"`. Places the quote on the origin ruler and in the Atlas |
+| `place`      | where it was said or written (`"Rome"`), shown on the origin ruler |
+| `why`        | your note, see below |
 | `id`         | permanent name, used in the link and for the love count (see below) |
-| `em`         | the words to highlight (an exact phrase from `text`). Without it each look picks its own |
-| `tags`       | free labels, e.g. `["to-review"]`. The first tag (other than `to-review`) is shown in the header of the purpose looks when a quote has no year. Find reviewable quotes with `grep -c to-review quotes.json` |
-| `theme`      | pin one look by id (`purpose-ink`) or number, instead of the automatic one |
+| `tags`       | free labels. Quotes tagged `to-review` are never picked as the quote of the day. Find them with `grep -c to-review quotes.json` |
 
-Every field except `text` is optional, and each look drops whatever is missing without leaving a gap. A plain string also works: `"Less, but better."`.
-
-### The timeline
-
-Quotes with a `year` get a small rule showing where they sit between the oldest and newest dated quote. The scale is logarithmic (years before the newest), so Socrates and a 2012 speech both stay readable. Text years such as `"c. 170 AD"` are displayed as written and placed by their number. The rule is hidden when fewer than two different years exist.
+Every field except `text` is optional. A plain string also works: `"Less, but better."`.
 
 **Give quotes an `id` before you publish.** Love counts are stored under it. Without one, the id is made from the author and first words, so rewording a quote would orphan its count. Run this once and again whenever you add quotes:
 
@@ -58,13 +56,62 @@ Quotes with a `year` get a small rule showing where they sit between the oldest 
 node tools/add-ids.mjs
 ```
 
-### How looks are assigned
+### Why I kept it
 
-Looks are dealt out in a fixed shuffled order, so all of them appear before any repeats and neighbours differ. The same quote keeps its look as long as you only add quotes at the end of the file. Inserting in the middle shifts the ones after it; pin `theme` on any you want to stay put. Some looks have a word limit and are skipped for long quotes.
+Add a `why` to a quote and the "Why I kept it" screen, the `↓` hint and the Atlas thread appear for it. Quotes without one are unchanged, and until any quote has one the menu does not show the screen at all.
 
-The `D` key (or the contrast button in the controls) switches between all looks, dark only and light only. The choice is remembered in the browser. The three cobalt grounds are neither dark nor light and only appear under "all".
+```json
+{
+  "id": "seneca-imagination",
+  "text": "We suffer more often in imagination than in reality.",
+  "author": "Seneca",
+  "why": {
+    "kept": "2021-03",
+    "tags": ["Work", "Decisions"],
+    "story": "Second month leading the team, with a reorg coming. I was rehearsing every way it could go wrong...\n\nA second paragraph starts after a blank line.",
+    "changed": [
+      "I wrote the worst case down once, then closed the notebook.",
+      "Before escalating anything I asked: is this happening, or am I narrating it?"
+    ],
+    "ask": "What am I narrating that has not happened yet?"
+  }
+}
+```
 
-Look ids are `<layout>-<ground>`: layouts `purpose`, `swiss`, `highlight`, `cursor`, `ghost`; grounds `cobalt`, `ink`, `night`, `lime`, `paper`, `sky` (not every pair exists, see `looks.html`).
+| `why` field | what it does |
+|-------------|--------------|
+| `kept`      | when it started to matter: `"2021-03"`, `"2021"` or `2021`. Places it on the life ruler and in the Atlas |
+| `chapter`   | a chapter's `id` or `name`, to override the one the date falls in |
+| `tags`      | small labels such as `["Work", "Decisions"]` |
+| `story`     | why you kept it, in your words. A blank line starts a new paragraph |
+| `changed`   | a short list: what it changed, how it helped you move |
+| `ask`       | one question to carry into the day |
+
+Everything in `why` is optional, but it needs at least one of `story`, `changed` or `ask` to show.
+
+**Chapters** are the stretches of your life that the Atlas and the ruler use. Put them in [`config.js`](config.js):
+
+```js
+chapters: [
+  { name: "Early career", from: 2009 },
+  { name: "First team",   from: 2020 },
+  { name: "Now",          from: 2025 },
+],
+```
+
+A quote lands in the chapter its `kept` date falls in. With no chapters, the ruler is just a year line.
+
+**Preview it before you write any:** open `?demo=1` (for example `http://localhost:8000/?demo=1`). That loads sample notes and chapters from [`tools/demo-why.json`](tools/demo-why.json), invented text for five quotes, with a "Demo" label. It changes nothing in your data.
+
+## Look and sound
+
+In [`config.js`](config.js), or per link with `?glow=amber&field=rain`:
+
+- `glow`: `ice` (default), `amber`, `rose`.
+- `field`: `drift` (slow wisps, default), `rain`, `stars`.
+- `start`: which quote opens when the link has no `#id`: `daily` (default), `random`, `first`.
+
+The sound is generated in the browser (`js/sound.js`), no audio files.
 
 ## Run it locally
 
@@ -72,9 +119,7 @@ Look ids are `<layout>-<ground>`: layouts `purpose`, `swiss`, `highlight`, `curs
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. (Opening `index.html` from disk won't work: browsers block `fetch` on `file://`.)
-
-`?theme=<id>` forces one look for every quote, handy while designing. `?q=<id>` opens a given quote. `?embed=1` hides the controls (used by `looks.html`).
+Then open http://localhost:8000. (Opening `index.html` from disk won't work: browsers block `fetch` on `file://`.) `?q=<id>` opens a given quote and `?screen=why` or `?screen=atlas` opens that screen.
 
 ## Publish on GitHub Pages
 
@@ -109,24 +154,19 @@ Then commit and push. Details:
 - The Worker only accepts writes from `https://rodolfocaldeira.com` and localhost. If the site moves, edit `ORIGINS` in `worker/index.js`.
 - Free tier limits are far above what a quotes page needs (D1: 100k writes a day).
 
-## Make your own look
-
-A look is one entry in [`js/themes.js`](js/themes.js), built with `look(layout, ground, overrides)`: a layout (which decides the structure) on a ground (colours). Layouts live in [`css/style.css`](css/style.css), one block each, and their markup in `LAYOUT` in [`js/app.js`](js/app.js). To add a ground, add its colours to `C` and a `look(...)` line. Text is fitted to the screen in `fit()`: it finds the biggest font size at which the quote still fits its area, so any length works at any window size.
-
-The typeface is Inter Tight, self-hosted in [`fonts/`](fonts/) (variable, roman and italic, Latin, Latin Extended and Vietnamese subsets), so nothing loads from a third party.
-
 ## Files
 
 ```
-index.html        page shell and controls
-config.js         love counter URL, start behaviour
-quotes.json       the quotes
-looks.html        every look on one page
-DESIGN.md         the design system
-css/style.css     base, citation parts, timeline, controls, layouts
-js/themes.js      the 23 looks
-js/app.js         attribution, timeline, fitting, navigation, love, sharing
-fonts/            Inter Tight woff2 files and fonts.css
-worker/           Cloudflare Worker + D1 schema for the love counts
-tools/add-ids.mjs adds permanent ids to quotes.json
+index.html          page shell: rail, three screens, controls
+config.js           love counter URL, start, glow, field, life chapters
+quotes.json         the quotes (and their optional "why")
+DESIGN.md           the design language
+css/style.css       everything visual, including the phone layout
+js/app.js           data, attribution, origin ruler, why screen, atlas, love, input
+js/field.js         the ASCII background
+js/sound.js         the ambient drone
+fonts/              Newsreader and IBM Plex Mono woff2 files and fonts.css
+worker/             Cloudflare Worker + D1 schema for the love counts
+tools/add-ids.mjs   adds permanent ids to quotes.json
+tools/demo-why.json sample notes and chapters for ?demo=1
 ```

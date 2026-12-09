@@ -1,0 +1,94 @@
+{
+  "_about": "Sample notes and chapters, shown only at ?demo=1 so the 'Why I kept it' screen and the Atlas can be previewed. Invented text, not the owner's real notes. Copy the shape into quotes.json (why) and config.js (chapters).",
+  "chapters": [
+    {
+      "name": "Early career",
+      "from": 2009
+    },
+    {
+      "name": "Building",
+      "from": 2015
+    },
+    {
+      "name": "First team",
+      "from": 2020
+    },
+    {
+      "name": "Scaling",
+      "from": 2023
+    },
+    {
+      "name": "Now",
+      "from": 2025
+    }
+  ],
+  "why": {
+    "seneca-imagination": {
+      "kept": "2021-03",
+      "tags": [
+        "Work",
+        "Decisions"
+      ],
+      "story": "Second month leading the team, with a reorg coming. I was rehearsing every way it could go wrong: the missed launch, the hard conversation, the quiet resignation. I was not sleeping. I taped this above my monitor.",
+      "changed": [
+        "I wrote the worst case down once, then closed the notebook.",
+        "Before escalating anything I asked: is this happening, or am I narrating it?",
+        "Most weeks it was the second one."
+      ],
+      "ask": "What am I narrating that has not happened yet?"
+    },
+    "marcus-the-way": {
+      "kept": "2019-11",
+      "tags": [
+        "Work",
+        "Obstacles"
+      ],
+      "story": "A project sat blocked on a vendor for six weeks. I kept waiting for the blocker to move. When I finally rebuilt the plan around it, the new plan was simpler than the old one.",
+      "changed": [
+        "Stopped asking when it would be unblocked.",
+        "Listed what the blocker made impossible, and what it made obvious.",
+        "Shipped the smaller version first."
+      ],
+      "ask": "What is this obstacle asking me to build instead?"
+    },
+    "navy-seals-slow-is-steady-steady-is-smooth": {
+      "kept": "2022-09",
+      "tags": [
+        "Work",
+        "Pace"
+      ],
+      "story": "A migration under deadline. Everyone sprinting, and we lost two weeks to rework. On the next one I made the start boring on purpose: checklists, a dry run, one person owning the cutover.",
+      "changed": [
+        "Slowed the first week to speed up the last three.",
+        "Made the checklist the meeting."
+      ],
+      "ask": "Where am I rushing something that will cost me double?"
+    },
+    "david-heinemeier-hansson-you-should-be-given-ade": {
+      "kept": "2023-06",
+      "tags": [
+        "Work",
+        "Judgement"
+      ],
+      "story": "I used to answer in the room. My best calls came the next morning. I started asking for a night on anything I could not undo, and nobody ever minded.",
+      "changed": [
+        "Twenty-four hours on every irreversible decision.",
+        "Wrote the reasoning down before replying."
+      ],
+      "ask": "What decision am I forcing that deserves a night?"
+    },
+    "society-grows-great-when-old-man": {
+      "kept": "2025-01",
+      "tags": [
+        "Work",
+        "Legacy"
+      ],
+      "story": "Mentoring, documentation, the unglamorous hiring. Work whose payoff lands long after I have moved on. This is the sentence I read when it feels invisible.",
+      "changed": [
+        "Block a recurring hour for the work no one will ask about.",
+        "Write the doc for the person who joins next year."
+      ],
+      "ask": "What am I planting that someone else will sit under?"
+    }
+  }
+}

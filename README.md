@@ -2,10 +2,11 @@
 
 Quotes collected over the years: where each one comes from, and why it mattered. A dark, quiet page with a faint ASCII glow drifting behind one quote at a time. Live at **https://rodolfocaldeira.com/quotes/**.
 
-- `←` `→` browse, `L` (or the heart) loves, `↓` opens "Why I kept it" when a quote has a note, `↑` goes back. Also `Space` next, `R` random, `1` `2` `3` switch screen, `C` copy a link to the quote. Swipe on a phone.
+- `←` `→` browse, `L` (or the heart) loves, `↓` opens "Why I kept it" when a quote has a note, `↑` goes back. Also `Space` next, `R` random, `1` `2` `3` switch screen, `C` copy a link to the quote, `G` next glow colour, `F` next background, `M` sound on or off, `T` next soundtrack. Swipe on a phone.
 - Three screens: **Today** (the quote and where it comes from), **Why I kept it** (your note, the chapter of life, a question for the day) and **Atlas** (every quote on a map of when it was said and when it mattered to you).
 - The quote opens on the quote of the day. Every quote has a link of its own (`/quotes/#some-quote-id`).
-- Optional ambient sound (a slow generative drone), off until you click the speaker.
+- A small, quiet control cluster at the bottom right: glow colour (ice, amber, rose), background (drift, rain, stars) and sound. The choice is remembered in the visitor's browser.
+- Optional ambient sound with three generated soundtracks (Deep Field, Neon Rain, Pale Blue), off until you click the speaker.
 - No build step, no dependencies: plain HTML, CSS and JavaScript. Fonts (Newsreader, IBM Plex Mono) are self-hosted.
 
 The design language is written down in [`DESIGN.md`](DESIGN.md).
@@ -105,13 +106,13 @@ A quote lands in the chapter its `kept` date falls in. With no chapters, the rul
 
 ## Look and sound
 
-In [`config.js`](config.js), or per link with `?glow=amber&field=rain`:
+Visitors can switch glow and background from the bottom right, and the choice is remembered. The defaults for a first visit are set in [`config.js`](config.js), and a link can force them with `?glow=amber&field=rain` (a link beats the saved choice):
 
 - `glow`: `ice` (default), `amber`, `rose`.
 - `field`: `drift` (slow wisps, default), `rain`, `stars`.
 - `start`: which quote opens when the link has no `#id`: `daily` (default), `random`, `first`.
 
-The sound is generated in the browser (`js/sound.js`), no audio files.
+The sound is generated in the browser (`js/sound.js`), no audio files. There are three soundtracks in one mood, each through the same long reverb. **Deep Field**: a low organ drone, slow minor chords and sparse bells. **Neon Rain**: a warm analog pad whose filter opens and closes, one lonely synth line through a dark echo, rain on glass. **Pale Blue**: a patient arpeggio under a swelling organ, with a very faint clock. Use the arrows next to the sound label (or `T`) to move between them; the last one played is remembered. Add a track by writing a function in `js/sound.js` that takes an output node and returns a stop function, and listing it in `TRACKS`.
 
 ## Run it locally
 
@@ -164,7 +165,7 @@ DESIGN.md           the design language
 css/style.css       everything visual, including the phone layout
 js/app.js           data, attribution, origin ruler, why screen, atlas, love, input
 js/field.js         the ASCII background
-js/sound.js         the ambient drone
+js/sound.js         the three generated soundtracks
 fonts/              Newsreader and IBM Plex Mono woff2 files and fonts.css
 worker/             Cloudflare Worker + D1 schema for the love counts
 tools/add-ids.mjs   adds permanent ids to quotes.json

@@ -409,7 +409,7 @@
       var r = el.getBoundingClientRect();
       if (r.width) rects.push({ l: r.left, r: r.right, t: r.top, b: r.bottom, fall: fall });
     }
-    add('.rail', 40); add('#bar', 70 * k);
+    add('.rail', 40); add('#atmos', 40); add('#bar', 70 * k);
     add('.screen .meta', 60);
     if (screen === 'today') { add('#q', 120 * k); add('#by', 100 * k); add('#src', 90 * k); add('#origin', 80 * k); add('#kicker', 70 * k); }
     else if (screen === 'why') { add('#wleft', 110 * k); add('#wright', 110 * k); }
@@ -492,18 +492,58 @@
     window.QuotesField.setEnergy(lv ? Math.min(1, e / 3) : 0);
   }, 140);
 
+  /* ------------------------------------------------------------------ look + soundtrack controls */
+
+  var GLOW_NAMES = Object.keys(GLOWS), FIELD_NAMES = ['drift', 'rain', 'stars'], glowName = 'ice', fieldName = 'drift';
+
+  function saveLook() { writeJSON('quotes:look', { glow: glowName, field: fieldName }); }
+
+  function setGlow(name, save) {
+    if (!GLOWS[name]) name = 'ice';
+    glowName = name;
+    document.documentElement.style.setProperty('--acc', GLOWS[name]);
+    window.QuotesField.setColor(GLOWS[name]);
+    $$('[data-glow]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.glow === name ? 'true' : 'false'); });
+    if (save) { saveLook(); toast('Glow · ' + name, 1400); }
+  }
+
+  function setField(name, save) {
+    if (FIELD_NAMES.indexOf(name) < 0) name = 'drift';
+    fieldName = name;
+    window.QuotesField.setMode(name);
+    $$('[data-field]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.field === name ? 'true' : 'false'); });
+    if (save) { saveLook(); toast('Field · ' + name, 1400); }
+  }
+
+  function cycle(list, cur, d) { return list[(list.indexOf(cur) + d + list.length) % list.length]; }
+
+  function syncSound() {
+    var S = window.QuotesSound, on = S.on;
+    $('#sound').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('#sound').title = on ? 'Sound off (M)' : 'Sound (M)';
+    $('#soundLabel').textContent = on ? S.name : 'Sound off';
+  }
+
+  function toggleSound() { window.QuotesSound.toggle().then(syncSound); }
+
+  function nextTrack(d) {
+    var S = window.QuotesSound;
+    S.select(d);
+    if (S.on) { syncSound(); toast('Soundtrack · ' + S.name, 1600); }
+    else S.toggle().then(function () { syncSound(); toast('Soundtrack · ' + S.name, 1600); });
+  }
+
   function bind() {
     $('#prev').addEventListener('click', function () { go(-1); });
     $('#next').addEventListener('click', function () { go(1); });
     $('#love').addEventListener('click', love);
     $('#cta').addEventListener('click', function () { setScreen(screen === 'why' ? 'today' : 'why'); });
     $('#apGo').addEventListener('click', function () { show(hot); setScreen('today'); });
-    $('#sound').addEventListener('click', function () {
-      window.QuotesSound.toggle().then(function (on) {
-        $('#sound').setAttribute('aria-pressed', on ? 'true' : 'false');
-        $('#soundLabel').textContent = on ? 'Sound on' : 'Sound off';
-      });
-    });
+    $('#sound').addEventListener('click', toggleSound);
+    $('#tprev').addEventListener('click', function () { nextTrack(-1); });
+    $('#tnext').addEventListener('click', function () { nextTrack(1); });
+    $$('[data-glow]').forEach(function (b) { b.addEventListener('click', function () { setGlow(b.dataset.glow, true); }); });
+    $$('[data-field]').forEach(function (b) { b.addEventListener('click', function () { setField(b.dataset.field, true); }); });
     $$('[data-go]').forEach(function (b) {
       var sp = b.querySelector('span');
       b.addEventListener('click', function () { setScreen(b.dataset.go); });
@@ -525,6 +565,10 @@
       else if (k === 'r' || k === 'R') randomQuote();
       else if (k === 'l' || k === 'L') love();
       else if (k === 'c' || k === 'C') share();
+      else if (k === 'g' || k === 'G') setGlow(cycle(GLOW_NAMES, glowName, 1), true);
+      else if (k === 'f' || k === 'F') setField(cycle(FIELD_NAMES, fieldName, 1), true);
+      else if (k === 'm' || k === 'M') toggleSound();
+      else if (k === 't' || k === 'T') nextTrack(e.shiftKey ? -1 : 1);
       else if (k === '1') setScreen('today');
       else if (k === '2') setScreen('why');
       else if (k === '3') setScreen('atlas');
@@ -534,7 +578,7 @@
     var sx = 0, sy = 0, st = 0;
     document.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
     document.addEventListener('touchend', function (e) {
-      if (screen === 'atlas' || e.target.closest('.rail, .bar, .alist')) return;
+      if (screen === 'atlas' || e.target.closest('.rail, .bar, .alist, .atmos')) return;
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 700) go(dx < 0 ? 1 : -1);
     }, { passive: true });
@@ -585,9 +629,13 @@
   }
 
   function start() {
-    var glow = params.get('glow') || CFG.glow || 'ice';
-    document.documentElement.style.setProperty('--acc', GLOWS[glow] || GLOWS.ice);
-    window.QuotesField.init({ canvas: $('#field'), mode: params.get('field') || CFG.field || 'drift', rgb: GLOWS[glow] || GLOWS.ice });
+    var saved = readJSON('quotes:look', {}) || {};
+    var glow = params.get('glow') || saved.glow || CFG.glow || 'ice';
+    var field = params.get('field') || saved.field || CFG.field || 'drift';
+    if (!GLOWS[glow]) glow = 'ice';
+    if (FIELD_NAMES.indexOf(field) < 0) field = 'drift';
+    window.QuotesField.init({ canvas: $('#field'), mode: field, rgb: GLOWS[glow] });
+    setGlow(glow, false); setField(field, false); syncSound();
 
     var d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
     // The quote of the day skips anything still tagged "to-review".

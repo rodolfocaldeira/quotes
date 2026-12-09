@@ -30,12 +30,32 @@
     <button type="button" class="nav" data-go="why" hidden><i aria-hidden="true">├─</i><b aria-hidden="true">02</b><span data-t="Why I kept it">Why I kept it</span></button>
     <button type="button" class="nav" data-go="atlas"><i aria-hidden="true">└─</i><b aria-hidden="true">03</b><span data-t="Atlas">Atlas</span></button>
   </nav>
-  <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="sl" id="soundLabel">Sound off</span>
-    <small>Slow generative drone. Off until you ask.</small>
-  </button>
 </aside>
+
+<div class="atmos" id="atmos">
+  <div class="arow">
+    <span class="glows" role="group" aria-label="Glow colour">
+      <button type="button" class="gl" data-glow="ice" style="--c:126,232,250" aria-label="Ice glow" aria-pressed="false" title="Ice (G)"></button>
+      <button type="button" class="gl" data-glow="amber" style="--c:255,179,92" aria-label="Amber glow" aria-pressed="false" title="Amber (G)"></button>
+      <button type="button" class="gl" data-glow="rose" style="--c:255,122,168" aria-label="Rose glow" aria-pressed="false" title="Rose (G)"></button>
+    </span>
+    <span class="fields" role="group" aria-label="Background">
+      <button type="button" class="fl" data-field="drift" aria-pressed="false" title="Drift (F)">drift</button>
+      <button type="button" class="fl" data-field="rain" aria-pressed="false" title="Rain (F)">rain</button>
+      <button type="button" class="fl" data-field="stars" aria-pressed="false" title="Stars (F)">stars</button>
+    </span>
+  </div>
+  <div class="arow">
+    <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound" title="Sound (M)">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="sl" id="soundLabel">Sound off</span>
+    </button>
+    <span class="tnav">
+      <button type="button" id="tprev" aria-label="Previous soundtrack" title="Previous soundtrack">&#8249;</button>
+      <button type="button" id="tnext" aria-label="Next soundtrack" title="Next soundtrack (T)">&#8250;</button>
+    </span>
+  </div>
+</div>
 
 <main class="main">
   <section class="screen s-today" aria-label="Today">

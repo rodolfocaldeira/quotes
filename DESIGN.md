@@ -13,7 +13,7 @@ Dials: creativity balanced-bold (the concept is bold, the execution restrained),
 3. **The background is weather, not decoration.** ASCII glyphs drift behind the text and fall quiet around it (a mask built from the page layout), brighten under the pointer, ripple when the quote changes and breathe with the sound. It never reaches the text.
 4. **Controls are three.** Back, heart, forward. The quote itself is not clickable.
 5. **Where it belongs, and why it mattered.** Every quote can say where it comes from (an origin ruler), and the owner can say why it was kept (a note tied to a chapter of life).
-6. **Sound is an invitation.** Off until asked. A slow generative drone (low organ chords, sparse bells, long reverb), no audio files.
+6. **Sound is an invitation.** Off until asked. Three generated soundtracks in one mood (Deep Field: organ drone and bells; Neon Rain: analog pad, a lone synth line through an echo, rain; Pale Blue: a patient arpeggio under a swelling organ), no audio files, matched in loudness.
 
 ## Tokens
 
@@ -41,13 +41,13 @@ Quote sizes step by length (`xl` up to 55 characters, then `lg`, `md`, `sm`), ea
 
 ## Layout
 
-A fixed left rail (menu as a tree, `├─ 01 Today`, and the sound control) and a main area. On a phone the rail becomes a top bar and the controls sit at the bottom. Under about 1180 px the "why" screen stacks in one column.
+A fixed left rail (menu as a tree, `├─ 01 Today`) and a main area. A small cluster sits bottom right, at 70% opacity until hovered: three glow dots, three background words (drift, rain, stars) and the sound line with soundtrack arrows that appear while it plays. Under about 1180 px the cluster moves to the bottom of the rail, and on a phone it sits centred under the controls, which rise to make room. The visitor's choices are saved in the browser. On a phone the rail becomes a top bar. Under about 1180 px the "why" screen stacks in one column.
 
 The menu letters scramble through glyphs and settle left to right on hover and focus. That, and the quote's words resolving, are the only entrance animations; reduced-motion users get plain cuts and a still field.
 
 ## Interaction
 
-`←` `→` browse (also `Space`, `Home`, `End`), `L` love, `↓` why I kept it, `↑` or `Esc` back, `R` random, `1` `2` `3` screens, `C` copy link to this quote. Swipe left or right on a phone. Every quote has a link (`#quote-id`).
+`←` `→` browse (also `Space`, `Home`, `End`), `L` love, `↓` why I kept it, `↑` or `Esc` back, `R` random, `1` `2` `3` screens, `C` copy link to this quote, `G` glow, `F` background, `M` sound, `T` soundtrack. Swipe left or right on a phone. Every quote has a link (`#quote-id`).
 
 ## Field
 

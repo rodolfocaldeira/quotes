@@ -6,7 +6,7 @@ Quotes collected over the years: where each one comes from, and why it mattered.
 - Three screens: **Today** (the quote and where it comes from), **Why I kept it** (your note, the chapter of life, a question for the day) and **Atlas** (every quote on a map of when it was said and when it mattered to you).
 - The quote opens on the quote of the day. Every quote has a link of its own (`/quotes/#some-quote-id`).
 - A small, quiet control cluster at the bottom right: glow colour (ice, amber, rose), background (drift, rain, stars) and sound. The choice is remembered in the visitor's browser.
-- Ambient sound with four generated soundtracks (Deep Field, Neon Rain, Pale Blue and the cheerful Bright Side), **on by default**. Browsers refuse to play sound before the visitor has touched the page, so it starts by itself where allowed and otherwise on the first tap, click or key press (the label reads "Tap for sound" until then). Muting is remembered.
+- Ambient sound with three generated soundtracks (Deep Field, Neon Rain, Pale Blue), **on by default**. Browsers refuse to play sound before the visitor has touched the page, so it starts by itself where allowed and otherwise on the first tap, click or key press (the label reads "Tap for sound" until then). Muting is remembered.
 - A link carries the look: `?glow=amber&field=rain&sound=neon-rain#quote-id` opens that quote with that glow, background and soundtrack. The address bar updates as you change them, so you can copy it, and `C` copies the same thing.
 - No build step, no dependencies: plain HTML, CSS and JavaScript. Fonts (Newsreader, IBM Plex Mono) are self-hosted.
 
@@ -111,10 +111,10 @@ Visitors can switch glow, background and soundtrack from the bottom right, and t
 
 - `glow`: `ice` (default), `amber`, `rose`.
 - `field`: `drift` (slow wisps, default), `rain`, `stars`.
-- `sound`: `deep-field`, `neon-rain`, `pale-blue`, `bright-side`, or `off`. With no `sound` in the link, sound is on and plays the last soundtrack the visitor chose (Deep Field the first time), unless they muted it.
+- `sound`: `deep-field`, `neon-rain`, `pale-blue`, or `off`. With no `sound` in the link, sound is on and plays the last soundtrack the visitor chose (Deep Field the first time), unless they muted it.
 - `start`: which quote opens when the link has no `#id`: `daily` (default), `random`, `first`.
 
-The sound is generated in the browser (`js/sound.js`), no audio files, and starts on its own (see above). There are four soundtracks, each through the same reverb; the first three share one dark mood. **Deep Field**: a low organ drone, slow minor chords and sparse bells. **Neon Rain**: a warm analog pad whose filter opens and closes, one lonely synth line through a dark echo, rain on glass. **Pale Blue**: a patient arpeggio under a swelling organ, with a very faint clock. **Bright Side** is the cheerful one: a small synthesised band (whistle, a reedy lead, nylon guitar, piano, bass, choir, strings and drums) playing "Always Look on the Bright Side of Life" from the notes in `js/bright-side.js`, which were read from a MIDI file and keep its live, slightly loose timing. It runs about three and a half minutes, then loops. The tune is a copyrighted composition, so check the rights before putting the page in front of the public. Use the arrows next to the sound label (or `T`) to move between them; the last one played is remembered. Add a track by writing a function in `js/sound.js` that takes an output node and returns a stop function, and listing it in `TRACKS`.
+The sound is generated in the browser (`js/sound.js`), no audio files, and starts on its own (see above). There are three soundtracks in one mood, each through the same long reverb. **Deep Field**: a low organ drone, slow minor chords and sparse bells. **Neon Rain**: a warm analog pad whose filter opens and closes, one lonely synth line through a dark echo, rain on glass. **Pale Blue**: a patient arpeggio under a swelling organ, with a very faint clock. Use the arrows next to the sound label (or `T`) to move between them; the last one played is remembered. Add a track by writing a function in `js/sound.js` that takes an output node and returns a stop function, and listing it in `TRACKS`.
 
 ## Link previews
 
@@ -178,8 +178,7 @@ DESIGN.md           the design language
 css/style.css       everything visual, including the phone layout
 js/app.js           data, attribution, origin ruler, why screen, atlas, love, input
 js/field.js         the ASCII background
-js/sound.js         the four generated soundtracks
-js/bright-side.js   the notes for the fourth one (from a MIDI file)
+js/sound.js         the three generated soundtracks
 fonts/              Newsreader and IBM Plex Mono woff2 files and fonts.css
 worker/             Cloudflare Worker + D1 schema for the love counts
 tools/add-ids.mjs   adds permanent ids to quotes.json

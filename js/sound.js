@@ -1,12 +1,15 @@
 /* Ambient sound: three slow, generative soundtracks in one mood (dark, spacious, a little melancholy).
    Everything is synthesised in the browser through one long reverb; there are no audio files.
-   Nothing plays until the visitor asks, and tracks fade in, out and across each other.
+   Sound is on by default: it starts by itself when the browser allows it, otherwise on the first
+   tap, click or key press (browsers never let a page make noise before that). Tracks fade in, out
+   and across each other.
 
      I   Deep Field   organ drone, slow minor chords, sparse bells
      II  Neon Rain    warm analog pad, a lonely synth line through an echo, rain on glass
      III Pale Blue    a patient arpeggio over a swelling organ, a faint clock
 
-   Exposes window.QuotesSound { toggle(), select(delta), chime(), levels(), on, tracks, track }. */
+   Exposes window.QuotesSound { start(fromGesture), toggle(), select(delta), set(index, persist),
+   chime(), levels(), on, tracks, slugs, track }. */
 (function () {
   'use strict';
 
@@ -307,34 +310,63 @@
     setTimeout(function () { try { r.tg.disconnect(); } catch (e) { /* ignore */ } }, 10000);
   }
 
-  function toggle() {
+  function whenRunning(ms) {
+    return new Promise(function (resolve) {
+      if (ac.state === 'running') return resolve(true);
+      var t = setTimeout(function () { ac.removeEventListener('statechange', h); resolve(ac.state === 'running'); }, ms);
+      function h() { if (ac.state === 'running') { clearTimeout(t); ac.removeEventListener('statechange', h); resolve(true); } }
+      ac.addEventListener('statechange', h);
+    });
+  }
+
+  function fadeIn() {
+    on = true;
+    master.gain.setTargetAtTime(0.62, ac.currentTime, 1.2);
+    begin();
+  }
+
+  /* Start playing. Resolves true when it is playing. With fromGesture false (page load) it never
+     asks the browser to resume: if autoplay is blocked it just resolves false, and the caller waits
+     for a tap or key press and calls again with fromGesture true. */
+  function start(fromGesture) {
     return new Promise(function (resolve) {
       try {
         if (!ac) init();
-        on = !on;
-        if (on) {
-          ac.resume().then(function () {
-            master.gain.setTargetAtTime(0.62, ac.currentTime, 1.2);
-            begin();
-            resolve(true);
-          }).catch(function () { on = false; resolve(false); });
+        if (on) return resolve(true);
+        if (fromGesture) {
+          ac.resume().then(function () { if (!on) { if (ac.state === 'running') fadeIn(); } resolve(on); }).catch(function () { resolve(false); });
         } else {
-          master.gain.setTargetAtTime(0, ac.currentTime, 0.8);
-          end(0.8);
-          setTimeout(function () { if (!on && ac) ac.suspend(); }, 3500);
-          resolve(false);
+          whenRunning(350).then(function (ok) { if (ok && !on) fadeIn(); resolve(on); });
         }
       } catch (e) { on = false; resolve(false); }
     });
   }
 
-  /* Move to another soundtrack (delta of +1 or -1). While playing, the old one fades under the new. */
-  function select(delta) {
-    cur = (cur + delta + TRACKS.length) % TRACKS.length;
-    try { localStorage.setItem(KEY, String(cur)); } catch (e) { /* private mode */ }
+  function stop() {
+    if (!on || !ac) return;
+    on = false;
+    master.gain.setTargetAtTime(0, ac.currentTime, 0.8);
+    end(0.8);
+    setTimeout(function () { if (!on && ac) ac.suspend(); }, 3500);
+  }
+
+  function toggle() {
+    if (on) { stop(); return Promise.resolve(false); }
+    return start(true);
+  }
+
+  /* Pick a soundtrack by index. While playing, the old one fades under the new. */
+  function set(i, persist) {
+    i = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    if (i === cur) return TRACKS[cur].name;
+    cur = i;
+    if (persist !== false) { try { localStorage.setItem(KEY, String(cur)); } catch (e) { /* private mode */ } }
     if (on && ac) { end(1.4); begin(); }
     return TRACKS[cur].name;
   }
+
+  /* Move to another soundtrack (delta of +1 or -1). */
+  function select(delta) { return set(cur + delta, true); }
 
   function chime() {
     if (!on || !ac || !run) return;
@@ -354,10 +386,11 @@
   function levels() { if (!on || !an) return null; an.getByteFrequencyData(data); return data; }
 
   window.QuotesSound = {
-    toggle: toggle, select: select, chime: chime, levels: levels, rms: rms,
+    start: start, toggle: toggle, select: select, set: set, chime: chime, levels: levels, rms: rms,
     get on() { return on; },
     get track() { return cur; },
     get name() { return TRACKS[cur].name; },
     tracks: TRACKS.map(function (t) { return t.name; }),
+    slugs: TRACKS.map(function (t) { return t.name.toLowerCase().replace(/\s+/g, '-'); }),
   };
 })();

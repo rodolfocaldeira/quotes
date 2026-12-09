@@ -35,15 +35,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ───────── rail ───────── */
 .rail { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); padding: 36px 28px 34px; display: flex; flex-direction: column; z-index: 3; border-right: 1px solid rgba(var(--acc), .1); }
-.brand { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
-.brand small { display: block; margin-top: 7px; font-size: 10px; letter-spacing: .16em; color: var(--dim); }
-.tree { margin-top: 60px; display: flex; flex-direction: column; }
+.tree { margin-top: 0; display: flex; flex-direction: column; }
 .nav { display: grid; grid-template-columns: 24px 28px 1fr; align-items: center; padding: 11px 0; font-size: 12.5px; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; color: var(--dim); transition: color .25s; }
 .nav i { font-style: normal; color: var(--faint); letter-spacing: 0; }
 .nav b { font-weight: 400; font-size: 11px; color: var(--faint); letter-spacing: .06em; }
 .nav:hover, .nav[aria-current=true] { color: var(--accent); }
 .nav[aria-current=true] span { text-shadow: 0 0 14px var(--glow); }
 .nav[aria-current=true] span::after { content: '▮'; margin-left: 9px; font-size: 10px; animation: blink 1.15s steps(2, jump-none) infinite; }
+/* ───────── brand, top right ───────── */
+.brand { position: fixed; top: 36px; right: 28px; z-index: 4; text-align: right; font-size: 12px; line-height: 1.2; letter-spacing: .22em; margin-right: -.22em; text-transform: uppercase; color: var(--ink); }
+.brand small { display: block; margin-top: 7px; font-size: 10px; letter-spacing: .16em; margin-right: -.16em; color: var(--dim); }
+
 /* ───────── atmosphere: glow, field and sound, bottom right ───────── */
 .atmos { position: fixed; right: 28px; bottom: 26px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); opacity: .7; transition: opacity .4s; }
 .atmos:hover, .atmos:focus-within { opacity: 1; }
@@ -64,7 +66,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sound[aria-pressed=true] ~ .tnav, .tnav:focus-within { max-width: 60px; opacity: 1; overflow: visible; }
 .tnav button { position: relative; width: 20px; font-size: 15px; line-height: 1; color: var(--dim); transition: color .25s; }
 .tnav button:hover { color: var(--accent); }
-.sound .sl { display: inline-block; min-width: 9.5em; text-align: left; }
+.sound .sl { display: inline-block; min-width: 10.5em; text-align: left; }
 .eq { display: flex; gap: 3px; align-items: flex-end; height: 20px; }
 .eq i { display: block; width: 3px; height: 3px; background: currentColor; box-shadow: 0 0 8px var(--glow); transition: height .14s linear; }
 
@@ -73,7 +75,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .screen { position: absolute; inset: 0; padding: 36px 56px 160px; opacity: 0; visibility: hidden; transform: translateY(12px); overflow-y: auto; scrollbar-width: none; transition: opacity .5s, transform .5s, visibility 0s .5s; }
 .screen::-webkit-scrollbar { display: none; }
 [data-screen=today] .s-today, [data-screen=why] .s-why, [data-screen=atlas] .s-atlas { opacity: 1; visibility: visible; transform: none; transition: opacity .8s .15s, transform .8s .15s, visibility 0s; }
-.meta { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.meta { display: flex; justify-content: space-between; gap: 16px; padding-right: 120px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
 .meta b { font-weight: 400; color: var(--ink); }
 #demoTag:not(:empty) { color: var(--accent); }
 
@@ -224,7 +226,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .apanel { left: 40px; right: 40px; }
   .atmos { right: auto; left: 28px; bottom: 30px; align-items: flex-start; gap: 14px; }
   .arow { gap: 14px; }
-  .sound .sl { min-width: 7.5em; }
+  .sound .sl { min-width: 10em; }
   .screen { padding-left: 40px; padding-right: 40px; }
   .s-why { display: block; }
   .s-why .meta { margin-bottom: 40px; }
@@ -235,15 +237,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ───────── phone ───────── */
 @media (max-width: 760px) {
   :root { --rail: 0px; }
-  .rail { width: 100%; bottom: auto; padding: 18px 22px 0; display: grid; grid-template-columns: 1fr auto; align-items: start; border-right: 0; border-bottom: 1px solid rgba(var(--acc), .1); background: linear-gradient(180deg, rgba(4, 6, 10, .92), rgba(4, 6, 10, .5)); padding-top: calc(18px + env(safe-area-inset-top)); }
-  .brand small { display: none; }
-  .tree { grid-column: 1 / -1; grid-row: 2; margin-top: 10px; flex-direction: row; gap: 22px; }
+  .rail { width: 100%; bottom: auto; padding: 0 22px; display: block; border-right: 0; border-bottom: 1px solid rgba(var(--acc), .1); background: linear-gradient(180deg, rgba(4, 6, 10, .92), rgba(4, 6, 10, .5)); padding-top: calc(58px + env(safe-area-inset-top)); }
+  .brand { top: calc(16px + env(safe-area-inset-top)); right: 22px; font-size: 11px; }
+  .brand small { margin-top: 5px; font-size: 9.5px; }
+  .tree { margin-top: 0; flex-direction: row; gap: 22px; }
   .nav { grid-template-columns: auto; padding: 10px 0 12px; font-size: 11.5px; letter-spacing: .16em; }
   .nav i, .nav b { display: none; }
   .atmos { left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); align-items: center; gap: 10px; opacity: .8; }
-  .sound .sl { min-width: 8.5em; }
-  .screen { padding: calc(100px + env(safe-area-inset-top)) 24px 190px; }
-  .meta { font-size: 10px; letter-spacing: .14em; white-space: nowrap; }
+  .sound .sl { min-width: 10em; }
+  .screen { padding: calc(124px + env(safe-area-inset-top)) 24px 190px; }
+  .meta { font-size: 10px; letter-spacing: .14em; white-space: nowrap; padding-right: 0; }
   .s-why .meta span:last-child { display: none; }
   .s-why .meta #demoTag { display: inline; }
   .kicker { margin-bottom: 22px; font-size: 10px; }

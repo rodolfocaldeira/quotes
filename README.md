@@ -2,11 +2,12 @@
 
 Quotes collected over the years: where each one comes from, and why it mattered. A dark, quiet page with a faint ASCII glow drifting behind one quote at a time. Live at **https://rodolfocaldeira.com/quotes/**.
 
-- `←` `→` browse, `L` (or the heart) loves, `↓` opens "Why I kept it" when a quote has a note, `↑` goes back. Also `Space` next, `R` random, `1` `2` `3` switch screen, `C` copy a link to the quote, `G` next glow colour, `F` next background, `M` sound on or off, `T` next soundtrack. Swipe on a phone.
+- `←` `→` browse, `L` (or the heart) loves, `↓` opens "Why I kept it" when a quote has a note, `↑` goes back. Also `Space` next, `R` random, `1` `2` `3` switch screen, `C` copy a link to the quote (with the glow, background and soundtrack you are on), `G` next glow colour, `F` next background, `M` sound on or off, `T` next soundtrack. Swipe on a phone.
 - Three screens: **Today** (the quote and where it comes from), **Why I kept it** (your note, the chapter of life, a question for the day) and **Atlas** (every quote on a map of when it was said and when it mattered to you).
 - The quote opens on the quote of the day. Every quote has a link of its own (`/quotes/#some-quote-id`).
 - A small, quiet control cluster at the bottom right: glow colour (ice, amber, rose), background (drift, rain, stars) and sound. The choice is remembered in the visitor's browser.
-- Optional ambient sound with three generated soundtracks (Deep Field, Neon Rain, Pale Blue), off until you click the speaker.
+- Ambient sound with three generated soundtracks (Deep Field, Neon Rain, Pale Blue), **on by default**. Browsers refuse to play sound before the visitor has touched the page, so it starts by itself where allowed and otherwise on the first tap, click or key press (the label reads "Tap for sound" until then). Muting is remembered.
+- A link carries the look: `?glow=amber&field=rain&sound=neon-rain#quote-id` opens that quote with that glow, background and soundtrack. The address bar updates as you change them, so you can copy it, and `C` copies the same thing.
 - No build step, no dependencies: plain HTML, CSS and JavaScript. Fonts (Newsreader, IBM Plex Mono) are self-hosted.
 
 The design language is written down in [`DESIGN.md`](DESIGN.md).
@@ -106,13 +107,24 @@ A quote lands in the chapter its `kept` date falls in. With no chapters, the rul
 
 ## Look and sound
 
-Visitors can switch glow and background from the bottom right, and the choice is remembered. The defaults for a first visit are set in [`config.js`](config.js), and a link can force them with `?glow=amber&field=rain` (a link beats the saved choice):
+Visitors can switch glow, background and soundtrack from the bottom right, and the choice is remembered. The defaults for a first visit are set in [`config.js`](config.js), and a link can force them with `?glow=amber&field=rain&sound=neon-rain` (a link beats the saved choice):
 
 - `glow`: `ice` (default), `amber`, `rose`.
 - `field`: `drift` (slow wisps, default), `rain`, `stars`.
+- `sound`: `deep-field`, `neon-rain`, `pale-blue`, or `off`. With no `sound` in the link, sound is on and plays the last soundtrack the visitor chose (Deep Field the first time), unless they muted it.
 - `start`: which quote opens when the link has no `#id`: `daily` (default), `random`, `first`.
 
-The sound is generated in the browser (`js/sound.js`), no audio files. There are three soundtracks in one mood, each through the same long reverb. **Deep Field**: a low organ drone, slow minor chords and sparse bells. **Neon Rain**: a warm analog pad whose filter opens and closes, one lonely synth line through a dark echo, rain on glass. **Pale Blue**: a patient arpeggio under a swelling organ, with a very faint clock. Use the arrows next to the sound label (or `T`) to move between them; the last one played is remembered. Add a track by writing a function in `js/sound.js` that takes an output node and returns a stop function, and listing it in `TRACKS`.
+The sound is generated in the browser (`js/sound.js`), no audio files, and starts on its own (see above). There are three soundtracks in one mood, each through the same long reverb. **Deep Field**: a low organ drone, slow minor chords and sparse bells. **Neon Rain**: a warm analog pad whose filter opens and closes, one lonely synth line through a dark echo, rain on glass. **Pale Blue**: a patient arpeggio under a swelling organ, with a very faint clock. Use the arrows next to the sound label (or `T`) to move between them; the last one played is remembered. Add a track by writing a function in `js/sound.js` that takes an output node and returns a stop function, and listing it in `TRACKS`.
+
+## Link previews
+
+`index.html` has Open Graph and Twitter Card tags, so a pasted link shows a card in WhatsApp, Facebook, iMessage, Slack, LinkedIn and X: a title, a line of description and the image [`og.jpg`](og.jpg) (1200 x 630). The card is the same for every quote, because the site is static and the part after `#` never reaches the crawler. To change it, edit [`tools/og.html`](tools/og.html) and run:
+
+```bash
+node tools/make-og.mjs     # needs Google Chrome; writes og.jpg
+```
+
+The image URLs in `index.html` are absolute (`https://rodolfocaldeira.com/quotes/og.jpg`) because the apps require that. After deploying, previews are cached by each app; to refresh one, paste the link into Facebook's Sharing Debugger (WhatsApp picks up changes after a while, or when the link has a new `?v=2`).
 
 ## Run it locally
 
@@ -158,7 +170,8 @@ Then commit and push. Details:
 ## Files
 
 ```
-index.html          page shell: rail, three screens, controls
+index.html          page shell: rail, three screens, controls, link-preview tags
+og.jpg              the share card shown in link previews (1200 x 630)
 config.js           love counter URL, start, glow, field, life chapters
 quotes.json         the quotes (and their optional "why")
 DESIGN.md           the design language
@@ -169,5 +182,6 @@ js/sound.js         the three generated soundtracks
 fonts/              Newsreader and IBM Plex Mono woff2 files and fonts.css
 worker/             Cloudflare Worker + D1 schema for the love counts
 tools/add-ids.mjs   adds permanent ids to quotes.json
+tools/og.html       the share card as a page; tools/make-og.mjs renders it to og.jpg
 tools/demo-why.json sample notes and chapters for ?demo=1
 ```

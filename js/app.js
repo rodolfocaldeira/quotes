@@ -470,10 +470,13 @@
   }
   function share() {
     if (cur < 0) return;
-    var q = quotes[cur], url = location.href.split('#')[0] + '#' + q.id;
+    var q = quotes[cur], p = new URLSearchParams();
+    lookParams(p);
+    // The link carries the glow, the background and the soundtrack, so it opens the way it looks and sounds here.
+    var url = location.origin + location.pathname + '?' + p.toString() + '#' + q.id;
     var text = '“' + q.text + '”' + (q.cite.name ? ' — ' + q.cite.name : '');
     if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'Quotes by Rodolfo Caldeira', text: text, url: url }).catch(function () {}); return; }
-    var done = function () { toast('Link copied'); };
+    var done = function () { toast('Link copied, with this glow and sound'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { toast(url, 4000); });
     else toast(url, 4000);
   }
@@ -496,7 +499,17 @@
 
   var GLOW_NAMES = Object.keys(GLOWS), FIELD_NAMES = ['drift', 'rain', 'stars'], glowName = 'ice', fieldName = 'drift';
 
+  var soundWanted = true;   // sound is on by default; the visitor (or a link) can turn it off
+
   function saveLook() { writeJSON('quotes:look', { glow: glowName, field: fieldName }); }
+
+  function soundParam() { return soundWanted ? window.QuotesSound.slugs[window.QuotesSound.track] : 'off'; }
+  function lookParams(p) { p.set('glow', glowName); p.set('field', fieldName); p.set('sound', soundParam()); return p; }
+  // Keep the address bar in step with the look and sound, so it can be copied as it is.
+  function syncUrl() {
+    var p = lookParams(new URLSearchParams(location.search));
+    history.replaceState(null, '', location.pathname + '?' + p.toString() + location.hash);
+  }
 
   function setGlow(name, save) {
     if (!GLOWS[name]) name = 'ice';
@@ -504,7 +517,7 @@
     document.documentElement.style.setProperty('--acc', GLOWS[name]);
     window.QuotesField.setColor(GLOWS[name]);
     $$('[data-glow]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.glow === name ? 'true' : 'false'); });
-    if (save) { saveLook(); toast('Glow · ' + name, 1400); }
+    if (save) { saveLook(); syncUrl(); toast('Glow · ' + name, 1400); }
   }
 
   function setField(name, save) {
@@ -512,25 +525,61 @@
     fieldName = name;
     window.QuotesField.setMode(name);
     $$('[data-field]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.field === name ? 'true' : 'false'); });
-    if (save) { saveLook(); toast('Field · ' + name, 1400); }
+    if (save) { saveLook(); syncUrl(); toast('Field · ' + name, 1400); }
   }
 
   function cycle(list, cur, d) { return list[(list.indexOf(cur) + d + list.length) % list.length]; }
 
   function syncSound() {
-    var S = window.QuotesSound, on = S.on;
+    var S = window.QuotesSound, on = S.on, waiting = soundWanted && !on;
     $('#sound').setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('#sound').title = on ? 'Sound off (M)' : 'Sound (M)';
-    $('#soundLabel').textContent = on ? S.name : 'Sound off';
+    $('#sound').title = on ? 'Sound off (M)' : waiting ? 'Start sound (M)' : 'Sound on (M)';
+    $('#soundLabel').textContent = on ? S.name : waiting ? 'Tap for sound' : 'Sound off';
   }
 
-  function toggleSound() { window.QuotesSound.toggle().then(syncSound); }
+  function rememberSound() { writeJSON('quotes:sound', soundWanted ? 'on' : 'off'); syncUrl(); }
+
+  function toggleSound() {
+    var S = window.QuotesSound;
+    if (S.on) { S.toggle(); soundWanted = false; rememberSound(); syncSound(); return; }
+    soundWanted = true;
+    S.start(true).then(function () { rememberSound(); syncSound(); });
+  }
 
   function nextTrack(d) {
     var S = window.QuotesSound;
     S.select(d);
-    if (S.on) { syncSound(); toast('Soundtrack · ' + S.name, 1600); }
-    else S.toggle().then(function () { syncSound(); toast('Soundtrack · ' + S.name, 1600); });
+    soundWanted = true;
+    var done = function () { rememberSound(); syncSound(); toast('Soundtrack · ' + S.name, 1600); };
+    if (S.on) done(); else S.start(true).then(done);
+  }
+
+  // Sound starts by itself when the browser allows it. Browsers usually do not, until the visitor
+  // has touched the page, so the first tap, click or key press anywhere starts it.
+  function armSound() {
+    var S = window.QuotesSound, evs = ['click', 'touchend', 'keydown'];
+    function off() { evs.forEach(function (ev) { document.removeEventListener(ev, h, true); }); }
+    function h(e) {
+      if (!soundWanted || S.on) return off();
+      if (e.target && e.target.closest && e.target.closest('#sound, .tnav')) return;   // those start it themselves
+      if (e.type === 'keydown' && /^[mMtT]$/.test(e.key)) return;
+      S.start(true).then(function (ok) { if (ok) { off(); syncSound(); } });
+    }
+    evs.forEach(function (ev) { document.addEventListener(ev, h, true); });
+  }
+
+  function startSound() {
+    var S = window.QuotesSound, sp = (params.get('sound') || '').toLowerCase();
+    soundWanted = readJSON('quotes:sound', 'on') !== 'off';
+    if (sp === 'off') soundWanted = false;
+    else if (sp) {
+      var ix = S.slugs.indexOf(sp);
+      if (ix >= 0) { S.set(ix, false); soundWanted = true; }
+      else if (sp === 'on') soundWanted = true;
+    }
+    syncSound();
+    if (!soundWanted) return;
+    S.start(false).then(function (ok) { syncSound(); if (!ok) armSound(); });
   }
 
   function bind() {
@@ -635,7 +684,7 @@
     if (!GLOWS[glow]) glow = 'ice';
     if (FIELD_NAMES.indexOf(field) < 0) field = 'drift';
     window.QuotesField.init({ canvas: $('#field'), mode: field, rgb: GLOWS[glow] });
-    setGlow(glow, false); setField(field, false); syncSound();
+    setGlow(glow, false); setField(field, false); startSound();
 
     var d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
     // The quote of the day skips anything still tagged "to-review".

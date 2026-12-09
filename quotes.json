@@ -12,7 +12,10 @@
   {
     "id": "jerry-seinfeld-your-biggest-blessing-in-life-is",
     "text": "Your biggest blessing in life, is finding the level of torture that you're comfortable with. That's marriage, kids, gym, not eating the foods you want.",
-    "author": "Jerry Seinfeld"
+    "author": "Jerry Seinfeld",
+    "source": "The Howard Stern Show",
+    "sourceType": "radio",
+    "year": 2013
   },
   {
     "id": "david-heinemeier-hansson-you-should-be-given-ade",

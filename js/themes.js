@@ -28,7 +28,7 @@
 
   // Per-layout type settings, shared by every ground.
   var BASE = {
-    purpose:   { fw: 800, ls: '-0.055em', lh: 0.84, tt: 'uppercase', em: 'head', max: 0.42, maxWords: 14, deco: [] },
+    purpose:   { fw: 800, ls: '-0.055em', lh: 0.84, em: 'head', max: 0.42, maxWords: 14, deco: [] },
     swiss:     { fw: 800, ls: '-0.065em', lh: 0.84, em: 'none', bleed: 0.3, max: 0.62, maxWords: 14, deco: [] },
     highlight: { fw: 800, ls: '-0.05em',  lh: 0.92, em: 'tail', max: 0.5, maxWords: 18, deco: [] },
     cursor:    { fw: 700, ls: '-0.045em', lh: 0.9,  em: 'none', max: 0.5, maxWords: 22, deco: ['dots', 'cursor'], rpad: 'clamp(0px, 24vmin, 320px)' },

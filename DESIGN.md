@@ -29,7 +29,7 @@ Cobalt looks count as neither dark nor light and appear only under "all".
 
 | layout | structure | from |
 |--------|-----------|------|
-| **purpose** | header strip (kind or source type · year · position), huge uppercase caps with the first words in the header colour, asterisk badge, circled number, footer with the name (first word coloured) and the timeline | "Purpose" blue poster |
+| **purpose** | header strip (kind or source type · year · position), huge mixed-case type (never all caps) with the first words in the header colour, asterisk badge, circled number, footer with the name (first word coloured) and the timeline | "Purpose" blue poster |
 | **swiss** | ruled four-cell header (name, source, year, No.) with the timeline under it; very large lowercase-and-capital type that may bleed off the bottom | Swiss blue |
 | **highlight** | quote in the text colour, last words on a band with two connector dots; name as a solid button with a ▸, then source, year and timeline | "Make good art." |
 | **cursor** | dot grid ground, tight bold type, a pixel cursor at the end of the text; name below | Cursor |

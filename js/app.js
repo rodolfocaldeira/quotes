@@ -475,7 +475,7 @@
     // The link carries the glow, the background and the soundtrack, so it opens the way it looks and sounds here.
     var url = location.origin + location.pathname + '?' + p.toString() + '#' + q.id;
     var text = '“' + q.text + '”' + (q.cite.name ? ' — ' + q.cite.name : '');
-    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'Quotes by Rodolfo Caldeira', text: text, url: url }).catch(function () {}); return; }
+    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'Quotes by Rodolfo C.', text: text, url: url }).catch(function () {}); return; }
     var done = function () { toast('Link copied, with this glow and sound'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { toast(url, 4000); });
     else toast(url, 4000);

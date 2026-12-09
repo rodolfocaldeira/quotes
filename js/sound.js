@@ -1,4 +1,5 @@
-/* Ambient sound: three slow, generative soundtracks in one mood (dark, spacious, a little melancholy).
+/* Ambient sound: three slow, generative soundtracks in one mood (dark, spacious, a little melancholy),
+   plus one cheerful outlier.
    Everything is synthesised in the browser through one long reverb; there are no audio files.
    Sound is on by default: it starts by itself when the browser allows it, otherwise on the first
    tap, click or key press (browsers never let a page make noise before that). Tracks fade in, out
@@ -7,6 +8,7 @@
      I   Deep Field   organ drone, slow minor chords, sparse bells
      II  Neon Rain    warm analog pad, a lonely synth line through an echo, rain on glass
      III Pale Blue    a patient arpeggio over a swelling organ, a faint clock
+     IV  Bright Side   "Always Look on the Bright Side of Life", played by a small synthesised band
 
    Exposes window.QuotesSound { start(fromGesture), toggle(), select(delta), set(index, persist),
    chime(), levels(), on, tracks, slugs, track }. */
@@ -274,12 +276,142 @@
     return function () { k.halt(); if (prev) prev.fade(); };
   }
 
+  /* ------------------------------------------------------------------ IV  Bright Side
+     The odd one out: the cheerful one. A band playing "Always Look on the Bright Side of Life"
+     (whistle, a reedy lead, nylon guitar, piano, bass, choir, strings and brushed-looking drums),
+     played from the notes in js/bright-side.js. It keeps the live feel of the original MIDI file,
+     and loops with a short breath between the end and the start. */
+
+  function brightSide(out) {
+    var D = window.BRIGHT_SIDE, k = kit();
+    if (!D) return function () { k.halt(); };
+    var U = 60 / D.bpm / D.unit, total = D.end + D.unit * 4, loop = 0, t0 = ac.currentTime + 0.4;
+    var names = Object.keys(D.tracks), cur = {};
+    names.forEach(function (n) { cur[n] = { i: 0, u: 0 }; });
+
+    // the whistle goes through a short slapback
+    var wg = G(1), dl = ac.createDelay(1), fb = G(0.2), dg = G(0.25);
+    dl.delayTime.value = 0.19; wg.connect(out); wg.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(out);
+
+    function amp(v) { return Math.pow(v / 127, 1.3); }
+    function env(g, t, pk, atk, hold, rel) {       // attack, hold at pk until `hold`, then fall to silence over `rel`
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(pk, t + atk);
+      g.gain.setValueAtTime(pk, Math.max(t + atk, hold));
+      g.gain.exponentialRampToValueAtTime(0.0001, Math.max(t + atk, hold) + rel);
+      return Math.max(t + atk, hold) + rel;
+    }
+    function tone(type, f, t, stop, dest, det) {
+      var o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det;
+      o.connect(dest); o.start(t); o.stop(stop); return o;
+    }
+
+    // WHISTLE: a sine with a touch of breath, a scoop into the note and vibrato on the long ones
+    function whistle(m, t, len, v) {
+      var f = hz(m), o = ac.createOscillator(), h = ac.createOscillator(), g = ac.createGain(), hg = G(0.05);
+      var vib = ac.createOscillator(), vg = ac.createGain(), br = ac.createBufferSource(), bf = F('bandpass', f, 6), bg = G(0.1);
+      o.frequency.setValueAtTime(f * 0.965, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+      h.frequency.setValueAtTime(f * 1.93, t); h.frequency.exponentialRampToValueAtTime(f * 2, t + 0.06);
+      vib.frequency.value = 5.6; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(len > 0.35 ? 10 : 3, t + Math.min(0.3, len * 0.6));
+      vib.connect(vg); vg.connect(o.detune); vg.connect(h.detune);
+      var stop = env(g, t, 0.1 * amp(v) * 1.5, 0.03, t + len * 0.85, 0.07);
+      br.buffer = noise; br.connect(bf); bf.connect(bg); bg.connect(g);
+      o.connect(g); h.connect(hg); hg.connect(g); g.connect(wg);
+      [o, h, vib].forEach(function (x) { x.start(t); x.stop(stop + 0.05); });
+      br.start(t, Math.random() * 2, stop - t + 0.1);
+    }
+    // LEAD (the sung line, as a soft sax): two reedy waves through a lowpass, a little vibrato
+    function lead(m, t, len, v) {
+      var f = hz(m), g = ac.createGain(), fl = F('lowpass', 1500 + v * 6, 0.7), vib = ac.createOscillator(), vg = ac.createGain();
+      var stop = env(g, t, 0.075 * amp(v) * 1.6, 0.05, t + len * 0.9, 0.09);
+      var bq = G(0.5), a = tone('sawtooth', f, t, stop + 0.05, fl), b = tone('square', f, t, stop + 0.05, bq, 6);
+      bq.connect(fl);
+      vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(len > 0.5 ? 9 : 2, t + Math.min(0.4, len * 0.7));
+      vib.connect(vg); vg.connect(a.detune); vg.connect(b.detune); vib.start(t); vib.stop(stop + 0.05);
+      fl.connect(g); g.connect(out);
+    }
+    // GUITAR / PIANO: plucked and struck notes that decay by themselves
+    function guitar(m, t, len, v) {
+      var f = hz(m), g = ac.createGain(), fl = F('lowpass', 2400, 0.6), dur = Math.min(1.6, Math.max(0.5, len) + 0.25);
+      fl.frequency.setValueAtTime(5000, t); fl.frequency.exponentialRampToValueAtTime(1400, t + 0.25);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.075 * amp(v) * 1.5, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var s = G(0.25); s.connect(fl);
+      tone('triangle', f, t, t + dur + 0.05, fl); tone('sawtooth', f, t, t + dur + 0.05, s);
+      fl.connect(g); g.connect(out);
+    }
+    function piano(m, t, len, v) {
+      var f = hz(m), g = ac.createGain(), fl = F('lowpass', 1400 + v * 25), dur = Math.min(2.2, Math.max(0.35, len * 1.1) + 0.25), h = G(0.3);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03 * amp(v) * 1.8, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001 + 0.012 * amp(v), t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      tone('sine', f, t, t + dur + 0.05, g); tone('triangle', f * 2, t, t + dur + 0.05, h); h.connect(g);
+      g.connect(fl); fl.connect(out);
+    }
+    function bass(m, t, len, v) {
+      var f = hz(m), g = ac.createGain(), g2 = G(0.35), stop = env(g, t, 0.17 * amp(v) * 1.3, 0.008, t + Math.min(len, 0.5) * 0.7, 0.14);
+      tone('sine', f, t, stop + 0.05, g); tone('triangle', f, t, stop + 0.05, g2); g2.connect(g); g.connect(out);
+    }
+    // CHOIR / STRINGS: soft pads that breathe in and out with each note
+    function pad(m, t, len, v, o) {
+      var f = hz(m), g = ac.createGain(), fl = F('lowpass', o.cut, 0.5), stop = env(g, t, o.gain * amp(v) * 1.5, o.atk, t + len, o.rel);
+      [-7, 7].forEach(function (d) { tone(o.type, f, t, stop + 0.05, fl, d); });
+      tone('sine', f, t, stop + 0.05, fl);
+      fl.connect(g); g.connect(out);
+    }
+    var CH = { type: 'sawtooth', cut: 1000, gain: 0.011, atk: 0.14, rel: 0.3 }, ST = { type: 'sawtooth', cut: 1700, gain: 0.009, atk: 0.2, rel: 0.4 };
+
+    // DRUMS: foot-tap kick, rim click, soft hats and ride, toms
+    function hit(t, hpf, peak, dec, q) {
+      var s = ac.createBufferSource(), f = q ? F('bandpass', hpf, q) : F('highpass', hpf), g = ac.createGain();
+      s.buffer = noise; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2, dec + 0.05);
+    }
+    function thump(t, f0, f1, peak, dec) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec * 0.6);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dec + 0.05);
+    }
+    function drum(p, t, v) {
+      var a = amp(v) * 1.4;
+      if (p === 36) { thump(t, 130, 48, 0.14 * a, 0.18); }
+      else if (p === 37) { hit(t, 1800, 0.05 * a, 0.05, 2); thump(t, 900, 500, 0.02 * a, 0.03); }
+      else if (p === 42) hit(t, 7000, 0.012 * a, 0.045);
+      else if (p === 51) { hit(t, 6000, 0.01 * a, 0.28); hit(t, 3400, 0.004 * a, 0.2, 3); }
+      else if (p === 49) hit(t, 4500, 0.03 * a, 1.2);
+      else if (p === 48 || p === 45 || p === 41) thump(t, p === 48 ? 200 : p === 45 ? 150 : 110, p === 48 ? 120 : p === 45 ? 90 : 70, 0.1 * a, 0.3);
+    }
+
+    var VOICES = { lead: lead, whistle: whistle, bass: bass, guitar: guitar, piano: piano,
+                   choir: function (m, t, l, v) { pad(m, t, l, v, CH); }, strings: function (m, t, l, v) { pad(m, t, l, v, ST); } };
+    // schedule half a second ahead, walking each track's list
+    k.every(function () {
+      var horizon = ac.currentTime + 0.6;
+      names.forEach(function (n) {
+        var f = D.tracks[n], c = cur[n], w = n === 'drums' ? 3 : 4;
+        while (true) {
+          if (c.i >= f.length) break;
+          var u = c.u + f[c.i];
+          if (t0 + (loop * total + u) * U > horizon) break;
+          if (w === 3) drum(f[c.i + 1], t0 + (loop * total + u) * U, f[c.i + 2]);
+          else VOICES[n](f[c.i + 2], t0 + (loop * total + u) * U, f[c.i + 1] * U, f[c.i + 3]);
+          c.u = u; c.i += w;
+        }
+      });
+      // when every track has played out, go round again after a short breath
+      if (names.every(function (n) { return cur[n].i >= D.tracks[n].length; })) {
+        loop++; names.forEach(function (n) { cur[n] = { i: 0, u: 0 }; });
+      }
+    }, 100);
+    return function () { k.halt(); };
+  }
+
   /* ------------------------------------------------------------------ engine */
 
   var TRACKS = [
     { name: 'Deep Field', start: deepField, lp: 2400, wet: 0.75, dry: 0.55 },
     { name: 'Neon Rain', start: neonRain, lp: 3800, wet: 0.7, dry: 0.6, vol: 0.8 },
     { name: 'Pale Blue', start: paleBlue, lp: 5200, wet: 0.85, dry: 0.5 },
+    { name: 'Bright Side', start: brightSide, lp: 9000, wet: 0.22, dry: 0.95, vol: 0.5 },
   ];
 
   function init() {

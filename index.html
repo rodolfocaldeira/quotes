@@ -61,6 +61,7 @@
       <button type="button" class="fl" data-field="rain" aria-pressed="false" title="Rain (F)">rain</button>
       <button type="button" class="fl" data-field="stars" aria-pressed="false" title="Stars (F)">stars</button>
     </span>
+    <button type="button" class="qm" id="qm" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Shortcuts (?)">?</button>
   </div>
   <div class="arow">
     <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound" title="Sound (M)">
@@ -115,9 +116,49 @@
       </button>
       <button type="button" class="cbtn" id="next" aria-label="Next quote" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> browse <kbd>L</kbd> love</div>
+    <div class="hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> browse <kbd>L</kbd> love <kbd>?</kbd> keys</div>
   </div>
 </main>
+
+<div class="keys" id="keys" role="dialog" aria-modal="true" aria-labelledby="keysT" aria-hidden="true">
+  <div class="kpanel">
+    <div class="khead"><h2 id="keysT">Shortcuts</h2><button type="button" id="keysX" aria-label="Close shortcuts" title="Close (Esc)">Esc</button></div>
+    <div class="kgrid">
+      <section>
+        <h3>Browse</h3>
+        <dl>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous, next quote</dd>
+          <dt><kbd>Space</kbd></dt><dd>Next (<kbd>Shift</kbd> back)</dd>
+          <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First, last quote</dd>
+          <dt><kbd>R</kbd></dt><dd>A random quote</dd>
+          <dt><kbd>L</kbd></dt><dd>Love this quote</dd>
+          <dt><kbd>C</kbd></dt><dd>Copy a link to this quote</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Screens</h3>
+        <dl>
+          <dt><kbd>1</kbd></dt><dd>Today</dd>
+          <dt><kbd>2</kbd></dt><dd>Why I kept it</dd>
+          <dt><kbd>3</kbd></dt><dd>Atlas</dd>
+          <dt><kbd>↓</kbd></dt><dd>Open why I kept it</dd>
+          <dt><kbd>↑</kbd> <kbd>Esc</kbd></dt><dd>Back to the quote</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Look and sound</h3>
+        <dl>
+          <dt><kbd>G</kbd></dt><dd>Next glow colour</dd>
+          <dt><kbd>F</kbd></dt><dd>Next background</dd>
+          <dt><kbd>M</kbd></dt><dd>Sound on or off</dd>
+          <dt><kbd>T</kbd></dt><dd>Next soundtrack (<kbd>Shift</kbd> previous)</dd>
+          <dt><kbd>?</kbd></dt><dd>This list</dd>
+        </dl>
+      </section>
+    </div>
+    <p class="kfoot">On a phone, swipe left or right to browse.</p>
+  </div>
+</div>
 
 <div class="scan" aria-hidden="true"></div>
 <p id="sr" class="sr" role="status" aria-live="polite"></p>
@@ -126,6 +167,7 @@
 
 <script src="config.js"></script>
 <script src="js/field.js"></script>
+<script src="js/bright-side.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -13,7 +13,7 @@ Dials: creativity balanced-bold (the concept is bold, the execution restrained),
 3. **The background is weather, not decoration.** ASCII glyphs drift behind the text and fall quiet around it (a mask built from the page layout), brighten under the pointer, ripple when the quote changes and breathe with the sound. It never reaches the text.
 4. **Controls are three.** Back, heart, forward. The quote itself is not clickable.
 5. **Where it belongs, and why it mattered.** Every quote can say where it comes from (an origin ruler), and the owner can say why it was kept (a note tied to a chapter of life).
-6. **Sound is part of the room.** On by default, quiet, and one tap from silent; where the browser blocks autoplay it starts on the first touch. Three generated soundtracks in one mood (Deep Field: organ drone and bells; Neon Rain: analog pad, a lone synth line through an echo, rain; Pale Blue: a patient arpeggio under a swelling organ), no audio files, matched in loudness.
+6. **Sound is part of the room.** On by default, quiet, and one tap from silent; where the browser blocks autoplay it starts on the first touch. Four generated soundtracks: three in one mood (Deep Field: organ drone and bells; Neon Rain: analog pad, a lone synth line through an echo, rain; Pale Blue: a patient arpeggio under a swelling organ) and one cheerful outlier (Bright Side: a small band playing a whistled singalong), no audio files, matched in loudness.
 
 ## Tokens
 
@@ -47,7 +47,7 @@ The menu letters scramble through glyphs and settle left to right on hover and f
 
 ## Interaction
 
-`←` `→` browse (also `Space`, `Home`, `End`), `L` love, `↓` why I kept it, `↑` or `Esc` back, `R` random, `1` `2` `3` screens, `C` copy link to this quote (it carries glow, background and soundtrack: `?glow=&field=&sound=`), `G` glow, `F` background, `M` sound, `T` soundtrack. Swipe left or right on a phone. Every quote has a link (`#quote-id`).
+`←` `→` browse (also `Space`, `Home`, `End`), `L` love, `↓` why I kept it, `↑` or `Esc` back, `R` random, `1` `2` `3` screens, `C` copy link to this quote (it carries glow, background and soundtrack: `?glow=&field=&sound=`), `G` glow, `F` background, `M` sound, `T` soundtrack, `?` the list of shortcuts (a dialog over a dimmed page; `Esc`, a click outside or the Esc button closes it; on a phone there is no `?` button). Swipe left or right on a phone. Every quote has a link (`#quote-id`).
 
 ## Field
 

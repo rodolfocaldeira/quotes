@@ -546,6 +546,22 @@
     S.start(true).then(function () { rememberSound(); syncSound(); });
   }
 
+  /* The shortcuts list (press ?). Esc, a click outside or the Esc button closes it. */
+  var keysFrom = null;
+  function keysOpen() { return $('#keys').classList.contains('on'); }
+  function setKeys(open) {
+    var el = $('#keys');
+    if (open === keysOpen()) return;
+    el.classList.toggle('on', open);
+    el.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) { keysFrom = document.activeElement; $('#keysX').focus({ preventScroll: true }); }
+    else {
+      if (keysFrom && keysFrom !== document.body && keysFrom.focus) keysFrom.focus({ preventScroll: true });
+      else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      keysFrom = null;
+    }
+  }
+
   function nextTrack(d) {
     var S = window.QuotesSound;
     S.select(d);
@@ -589,6 +605,9 @@
     $('#cta').addEventListener('click', function () { setScreen(screen === 'why' ? 'today' : 'why'); });
     $('#apGo').addEventListener('click', function () { show(hot); setScreen('today'); });
     $('#sound').addEventListener('click', toggleSound);
+    $('#qm').addEventListener('click', function () { setKeys(true); });
+    $('#keysX').addEventListener('click', function () { setKeys(false); });
+    $('#keys').addEventListener('click', function (e) { if (e.target === this) setKeys(false); });
     $('#tprev').addEventListener('click', function () { nextTrack(-1); });
     $('#tnext').addEventListener('click', function () { nextTrack(1); });
     $$('[data-glow]').forEach(function (b) { b.addEventListener('click', function () { setGlow(b.dataset.glow, true); }); });
@@ -603,6 +622,12 @@
     document.addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey || cur < 0) return;
       var k = e.key;
+      if (keysOpen()) {   // while the list is open, only close it
+        if (k === 'Escape' || k === '?') { e.preventDefault(); setKeys(false); }
+        else if (k === 'Tab') e.preventDefault();
+        return;
+      }
+      if (k === '?') { e.preventDefault(); setKeys(true); return; }
       if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(1); }
       else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(-1); }
       else if (k === 'ArrowDown' && screen === 'today' && quotes[cur].why) { e.preventDefault(); setScreen('why'); }

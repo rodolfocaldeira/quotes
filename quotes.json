@@ -200,17 +200,6 @@
     "kind": "mantra"
   },
   {
-    "id": "jobs-great-work",
-    "text": "The only way to do great work is to love what you do.",
-    "author": "Steve Jobs",
-    "source": "Stanford commencement address",
-    "sourceType": "speech",
-    "year": 2005,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "rams-less-but-better",
     "text": "Less, but better.",
     "author": "Dieter Rams",
@@ -253,14 +242,6 @@
     ]
   },
   {
-    "id": "bass-thinking-visual",
-    "text": "Design is thinking made visual.",
-    "author": "Saul Bass",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "gratitude-enough",
     "text": "Gratitude, turns what we have into enough.",
     "tags": [
@@ -274,14 +255,6 @@
     "source": "Twilight of the Idols",
     "sourceType": "book",
     "year": 1888,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "lupton-typography",
-    "text": "Typography is what language looks like.",
-    "author": "Ellen Lupton",
     "tags": [
       "to-review"
     ]
@@ -309,60 +282,10 @@
     ]
   },
   {
-    "id": "knuth-premature",
-    "text": "Premature optimization is the root of all evil.",
-    "author": "Donald Knuth",
-    "source": "Structured Programming with go to Statements",
-    "sourceType": "paper",
-    "year": 1974,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "gaiman-good-art",
-    "text": "Make good art.",
-    "author": "Neil Gaiman",
-    "source": "University of the Arts address",
-    "sourceType": "speech",
-    "year": 2012,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "wittgenstein-limits",
-    "text": "The limits of my language mean the limits of my world.",
-    "author": "Ludwig Wittgenstein",
-    "source": "Tractatus Logico-Philosophicus",
-    "sourceType": "book",
-    "year": 1921,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "proverb-plant-tree",
     "text": "The best time to plant a tree was twenty years ago. The second best time is now.",
     "kind": "proverb",
     "em": "The second best time is now.",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "karlton-two-hard",
-    "text": "There are only two hard things in Computer Science: cache invalidation and naming things.",
-    "author": "Phil Karlton",
-    "em": "naming things",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "eames-details",
-    "text": "The details are not the details. They make the design.",
-    "author": "Charles Eames",
     "tags": [
       "to-review"
     ]
@@ -389,24 +312,6 @@
     ]
   },
   {
-    "id": "proverb-nail",
-    "text": "The nail that sticks out gets hammered down.",
-    "kind": "proverb",
-    "origin": "Japanese",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "proverb-haraka",
-    "text": "Hurry, hurry has no blessing.",
-    "kind": "proverb",
-    "origin": "Swahili",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "seneca-imagination",
     "text": "We suffer more often in imagination than in reality.",
     "author": "Seneca",
@@ -418,52 +323,12 @@
     ]
   },
   {
-    "id": "beck-make-it-work",
-    "text": "Make it work, make it right, make it fast.",
-    "author": "Kent Beck",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "oliver-wild-life",
-    "text": "Tell me, what is it you plan to do with your one wild and precious life?",
-    "author": "Mary Oliver",
-    "source": "The Summer Day",
-    "sourceType": "poem",
-    "year": 1990,
-    "em": "wild and precious life",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "tolkien-wander",
     "text": "Not all those who wander are lost.",
     "author": "J. R. R. Tolkien",
     "source": "The Fellowship of the Ring",
     "sourceType": "book",
     "year": 1954,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "dijkstra-simplicity",
-    "text": "Simplicity is prerequisite for reliability.",
-    "author": "Edsger W. Dijkstra",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "rilke-no-feeling-final",
-    "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.",
-    "author": "Rainer Maria Rilke",
-    "source": "Book of Hours",
-    "sourceType": "poem",
-    "year": 1905,
-    "em": "No feeling is final.",
     "tags": [
       "to-review"
     ]
@@ -490,54 +355,9 @@
     ]
   },
   {
-    "id": "thoreau-simplify",
-    "text": "Simplify, simplify.",
-    "author": "Henry David Thoreau",
-    "source": "Walden",
-    "sourceType": "book",
-    "year": 1854,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
     "id": "angelou-work",
     "text": "Nothing will work unless you do.",
     "author": "Maya Angelou",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "abelson-sicp",
-    "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
-    "author": "Harold Abelson & Gerald Jay Sussman",
-    "source": "Structure and Interpretation of Computer Programs",
-    "sourceType": "book",
-    "year": 1985,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "camus-invincible-summer",
-    "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.",
-    "author": "Albert Camus",
-    "source": "Return to Tipasa",
-    "sourceType": "essay",
-    "year": 1952,
-    "em": "an invincible summer",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "socrates-unexamined",
-    "text": "The unexamined life is not worth living.",
-    "author": "Socrates",
-    "source": "Plato, Apology",
-    "sourceType": "book",
-    "year": -399,
     "tags": [
       "to-review"
     ]
@@ -557,25 +377,6 @@
     "source": "Stanford commencement address",
     "sourceType": "speech",
     "year": 2005,
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "marcus-be-one",
-    "text": "Waste no more time arguing about what a good man should be. Be one.",
-    "author": "Marcus Aurelius",
-    "source": "Meditations",
-    "sourceType": "book",
-    "year": "c. 170 AD",
-    "tags": [
-      "to-review"
-    ]
-  },
-  {
-    "id": "arnold-style",
-    "text": "Have something to say, and say it as clearly as you can. That is the only secret of style.",
-    "author": "Matthew Arnold",
     "tags": [
       "to-review"
     ]
